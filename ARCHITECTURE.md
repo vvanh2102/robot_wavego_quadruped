@@ -118,7 +118,7 @@ bù:    -153  +153   0  0 -153  +153  +153  -153   0  0  +153  -153
 
 **Quy trình:**
 
-1. Tạo mission nhả lực rồi đọc vị trí. Phải dùng mission vì `loop()` bật lực lại ngay nếu gửi `{"T":102}` riêng lẻ.
+1. Tạo mission nhả lực rồi đọc vị trí. (Từ bản firmware có cờ `torqueReleased`, gửi `{"T":102}` riêng lẻ cũng giữ được trạng thái nhả lực, nên có thể gửi 102, nắn chân, rồi gửi 106 thay cho mission.)
    ```json
    {"T":301,"name":"pose","intro":"calib"}
    {"T":303,"name":"pose","json":"{\"T\":102}"}
@@ -127,7 +127,7 @@ bù:    -153  +153   0  0 -153  +153  +153  -153   0  0  +153  -153
 2. Kê robot nằm ngang, chân lơ lửng, chạy `{"T":308,"name":"pose","interval":60000,"loop":1}`.
 3. Trong 60 giây, nắn 4 chân về tư thế mẫu. Không gửi gì, vì dữ liệu Serial sẽ hủy mission.
 4. Đọc dòng `{"T":-106,"fb":[...]}`, tính `zero = fb + bù`.
-5. Gửi `{"T":105,"set":[...]}`. Robot phải giữ đúng tư thế vừa nắn.
+5. Gửi `{"T":105,"set":[...]}`, rồi `{"T":111,"FB":0,"LR":0}` để bật lực lại. Robot phải giữ đúng tư thế vừa nắn.
 6. Cho đứng thử `{"T":114,"h":95}`, xem thân có ngang, 4 chân có đều.
 7. Lưu: `{"T":304,"name":"boot","step":1,"json":"{\"T\":105,\"set\":[...]}"}`
 8. Reboot `{"T":600}`, kiểm tra bằng `{"T":104}`, rồi xóa `{"T":309,"name":"pose"}`.
@@ -311,7 +311,7 @@ Lệnh:     Serial / Web / ESP-NOW → jsonCmdReceiveHandler() → switch theo "
 | 112 | 1 hạ thấp, 2 bắt tay, 3 nhảy, 4 bật / 5 tắt thăng bằng | `{"T":112,"func":2}` |
 | 113 | Đặt một chân | `{"T":113,"leg":1,"x":16,"y":90,"z":25}` |
 | 114 | Đứng theo độ cao | `{"T":114,"h":95}` |
-| 102 | Nhả lực (chỉ giữ được trong mission) | `{"T":102}` |
+| 102 | Nhả lực đến khi có lệnh 110, 111, 112 hoặc 114 | `{"T":102}` |
 | 104 / 105 | Đọc / đặt zero | xem tầng 2 |
 | 106 | Đọc vị trí thật | `{"T":106}` |
 | 302 | Xem mission | `{"T":302,"name":"boot"}` |

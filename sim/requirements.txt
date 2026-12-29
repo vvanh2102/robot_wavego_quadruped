@@ -1,0 +1,5 @@
+mujoco>=3.17
+numpy
+# measure/measure.py
+pyserial
+scipy

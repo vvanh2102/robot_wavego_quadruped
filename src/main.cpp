@@ -30,6 +30,7 @@ void jsonCmdReceiveHandler(const JsonDocument& jsonCmdInput);
 void runMission(String missionName, int intervalTime, int loopTimes);
 void buzzerCtrl(int freq, int duration);
 bool steadyMode = 0; // steady mode
+bool torqueReleased = 0; // set by T:102; loop() must not write goals, or the servos turn torque back on
 unsigned long previousMillisFB = 0;
 const unsigned long intervalFB = 5000;
 
@@ -233,6 +234,7 @@ void jsonCmdReceiveHandler(const JsonDocument& jsonCmdInput){
                         bodyCtrl.jointMiddle();
                         break;
   case CMD_RELEASE_TORQUE:
+                        torqueReleased = 1;
                         bodyCtrl.releaseTorque();
                         break;
   case CMD_SINGLE_SERVO_CTRL:
@@ -291,12 +293,15 @@ void jsonCmdReceiveHandler(const JsonDocument& jsonCmdInput){
                         bodyCtrl.moveTrigger();
                         break;
   case CMD_STAND_UP:
+                        torqueReleased = 0;
                         bodyCtrl.stand();
                         break;
   case CMD_BASIC_MOVE:
+                        torqueReleased = 0;
                         bodyCtrl.inputCmd(jsonCmdInput["FB"], jsonCmdInput["LR"]);
                         break;
   case CMD_BASIC_FUNC:  
+                        torqueReleased = 0;
                         if (jsonCmdInput["func"] == 1) {
                           bodyCtrl.functionStayLow();
                         } else if (jsonCmdInput["func"] == 2) {
@@ -321,6 +326,7 @@ void jsonCmdReceiveHandler(const JsonDocument& jsonCmdInput){
                         bodyCtrl.moveTrigger();
                         break;
   case CMD_STAND_UP_HEIGHT:
+                        torqueReleased = 0;
                         bodyCtrl.standUp(jsonCmdInput["h"]);
                         break;
   case CMD_SET_INTERPOLATION_PARAMS:
@@ -547,7 +553,9 @@ void loop() {
   serialCtrl();
   server.handleClient();
 
-  if (steadyMode == 1) {
+  if (torqueReleased) {
+    // stay limp until a stand/move command (110, 111, 112, 114)
+  } else if (steadyMode == 1) {
     accXYZUpdate();
     bodyCtrl.balancing(ACC_X, ACC_Y);
   } else {

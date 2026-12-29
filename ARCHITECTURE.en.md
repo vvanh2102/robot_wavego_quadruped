@@ -118,7 +118,7 @@ offset:   -153  +153   0  0 -153  +153  +153  -153   0  0  +153  -153
 
 **Procedure:**
 
-1. Create a mission that releases torque and then reads the positions. It has to be a mission, because `loop()` turns torque back on at once if `{"T":102}` is sent on its own.
+1. Create a mission that releases torque and then reads the positions. (Since the firmware gained the `torqueReleased` flag, `{"T":102}` sent on its own also stays released, so you can send 102, pose the legs, then send 106 instead of using a mission.)
    ```json
    {"T":301,"name":"pose","intro":"calib"}
    {"T":303,"name":"pose","json":"{\"T\":102}"}
@@ -127,7 +127,7 @@ offset:   -153  +153   0  0 -153  +153  +153  -153   0  0  +153  -153
 2. Support the robot level with its legs off the ground and run `{"T":308,"name":"pose","interval":60000,"loop":1}`.
 3. Within 60 seconds, move all 4 legs into the reference pose by hand. Send nothing, because incoming Serial data cancels the mission.
 4. Read the `{"T":-106,"fb":[...]}` line and compute `zero = fb + offset`.
-5. Send `{"T":105,"set":[...]}`. The robot must hold exactly the pose you just set.
+5. Send `{"T":105,"set":[...]}`, then `{"T":111,"FB":0,"LR":0}` to turn torque back on. The robot must hold exactly the pose you just set.
 6. Try standing with `{"T":114,"h":95}` and check that the body is level and the 4 legs are even.
 7. Save: `{"T":304,"name":"boot","step":1,"json":"{\"T\":105,\"set\":[...]}"}`
 8. Reboot with `{"T":600}`, check with `{"T":104}`, then delete the mission with `{"T":309,"name":"pose"}`.
@@ -311,7 +311,7 @@ Walking:  T:111 → inputCmd → robotCtrl → gaitTypeCtrl → simpleGait
 | 112 | 1 stay low, 2 handshake, 3 jump, 4 balancing on / 5 off | `{"T":112,"func":2}` |
 | 113 | Place one foot | `{"T":113,"leg":1,"x":16,"y":90,"z":25}` |
 | 114 | Stand at a height | `{"T":114,"h":95}` |
-| 102 | Release torque (only holds inside a mission) | `{"T":102}` |
+| 102 | Release torque until command 110, 111, 112 or 114 | `{"T":102}` |
 | 104 / 105 | Read / set zero | see layer 2 |
 | 106 | Read actual positions | `{"T":106}` |
 | 302 | Show a mission | `{"T":302,"name":"boot"}` |

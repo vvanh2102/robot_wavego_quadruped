@@ -1,0 +1,13 @@
+<mujoco model="wavego scene">
+  <include file="wavego.xml"/>
+  <visual><headlight diffuse=".6 .6 .6" ambient=".4 .4 .4"/></visual>
+  <statistic center="0 0 .08" extent=".35"/>
+  <asset>
+    <texture type="2d" name="grid" builtin="checker" rgb1=".75 .78 .8" rgb2=".65 .68 .7" width="300" height="300"/>
+    <material name="grid" texture="grid" texrepeat="20 20"/>
+  </asset>
+  <worldbody>
+    <light pos="0 0 2" dir="0 0 -1" directional="true"/>
+    <geom name="floor" type="plane" size="0 0 .05" material="grid" contype="0" conaffinity="1"/>
+  </worldbody>
+</mujoco>
