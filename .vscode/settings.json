@@ -48,5 +48,6 @@
         "streambuf": "cpp",
         "cinttypes": "cpp",
         "typeinfo": "cpp"
-    }
+    },
+    "cmake.sourceDirectory": "/home/v005101/robot_wavego_quadruped/WAVEGO_3D_MODEL-main/assemblyURDF_sim_v3"
 }
