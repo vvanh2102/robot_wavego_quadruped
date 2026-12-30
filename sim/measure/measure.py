@@ -1,7 +1,7 @@
 """Measure WAVEGO joint limits, servo dynamics, torque and IMU mounting.
 
 Needs wavego_measure.ino on the ESP32. Files are saved in measure/data/.
-  python measure.py limits                          sweep the limp joints by hand
+  python measure.py limits --leg LF                 sweep the limp joints by hand, one test at a time
   python measure.py step --joint RH_hip             servo step response (feet in the air)
   python measure.py push --joint RH_hip --lever 95  torque, foot pressing on a kitchen scale
   python measure.py imu                             IMU axes relative to the body
@@ -26,6 +26,8 @@ from build_model import JOINT_ORDER, LEGS, STALL_TORQUE, closure  # noqa: E402
 DATA = HERE / "data"
 # {"T":105} values of this robot (24/12/2026) and ServoDirection from BodyCtrl.h
 ZERO = np.array([389, 671, 730, 356, 371, 678, 635, 412, 376, 718, 713, 387])
+# {"T":106} raw reading of this robot standing (30/12/2026). A reference pose, its angles are not known.
+STAND = np.array([528, 503, 717, 359, 499, 515, 489, 564, 373, 722, 562, 525])
 SIGN = np.array([1, -1, -1, 1, 1, -1, -1, 1, 1, -1, -1, 1])
 SERVO_ID = [53, 52, 51, 41, 42, 43, 23, 22, 21, 31, 32, 33]
 UNIT = 300 / 1024  # deg
@@ -72,37 +74,80 @@ def save_csv(name, header, rows):
     print("saved", DATA / name)
 
 
-def limits(robot, args):
-    print("Joints are limp. Sweep each joint gently to both stops; move the two arms of a leg\n"
-          "together and separately. Press Enter when done.")
+LEG_NAME = {"LF": "FRONT LEFT", "LH": "REAR LEFT", "RF": "FRONT RIGHT", "RH": "REAR RIGHT"}
+LIMIT_TESTS = (
+    ("hip", "HIP: move the whole leg fully outward, then fully inward"),
+    ("front", "FRONT ARM: hold the rear arm still, turn only the front arm to both ends"),
+    ("rear", "REAR ARM: hold the front arm still, turn only the rear arm to both ends"),
+    ("V", "V: open the two arms fully, then close them fully (do not force the linkage past straight)"),
+    ("swing", "SWING: move both arms fully forward, then fully backward"),
+)
+
+
+def record(robot, idx):
+    """Stream the limp joints until Enter. Rows of ms + 12 raw positions."""
     done = threading.Event()
     threading.Thread(target=lambda: (input(), done.set()), daemon=True).start()
     log = []
     robot.send("L")
     for row in robot.rows():
         log.append(row)
-        if len(log) % 10 == 0:
+        if len(log) % 5 == 0:
             a = np.array(log)[:, 1:]
-            print("  " + " ".join(f"{int(x)}" for x in np.ptp(a, axis=0)) + "   (units swept)   ", end="\r")
+            print("   " + "   ".join(f"{SERVO_ID[i]}: {int(row[i+1]):4d} [{int(a[:, i].min())}..{int(a[:, i].max())}]"
+                                     for i in idx) + "    ", end="\r")
         if done.is_set():
             robot.send("X")
             done.clear()
-    a = np.array(log)[:, 1:]
-    save_csv("limits.csv", ["ms", *JOINT_ORDER], log)
-    lo, hi = a.min(0), a.max(0)
-    print("\nidx  ID  joint      raw min..max    angle min..max")
-    for i, j in enumerate(JOINT_ORDER):
-        d = sorted(to_deg([lo[i], hi[i]], i))
-        print(f"{i:3d}  {SERVO_ID[i]}  {j:9s} {int(lo[i]):5d}..{int(hi[i]):<5d}  {d[0]:7.1f}..{d[1]:.1f} deg")
-    deg = np.radians(to_deg(a))
-    print("\nLinkage angle between the shank and the short link:")
-    for l in LEGS:
-        bend = []
-        for f, r in deg[:, [JOINT_ORDER.index(f"{l}_front"), JOINT_ORDER.index(f"{l}_rear")]]:
-            with np.errstate(invalid="ignore"):
-                _, tip, p, u = closure(f, r)
-                bend.append(np.degrees(np.arccos(u @ (p - tip) / np.linalg.norm(p - tip))))
-        print(f"  {l}: {np.nanmin(bend):.0f}..{np.nanmax(bend):.0f} deg")
+    list(robot.rows())  # the stream and the X command each answer OK
+    return log
+
+
+def limits(robot, args):
+    for leg in [args.leg] if args.leg else LEGS:
+        idx = [JOINT_ORDER.index(f"{leg}_{n}") for n in ("hip", "front", "rear")]
+        name = time.strftime(f"limits_{leg}_%m%d_%H%M%S.csv")
+        print(f"\n===== {LEG_NAME[leg]} LEG ({leg}): hip servo {SERVO_ID[idx[0]]}, "
+              f"front arm {SERVO_ID[idx[1]]}, rear arm {SERVO_ID[idx[2]]} =====")
+        rows = []
+        for test, text in LIMIT_TESTS:
+            while True:
+                input(f"\n{text}.\n  Press Enter to start recording, and Enter again when done...")
+                log = record(robot, idx)
+                a = np.array(log)[:, 1:]
+                jump = np.abs(np.diff(a[:, idx], axis=0)).max(0)
+                for i, j in zip(idx, jump):
+                    if j > 60:
+                        print(f"\n  CHECK servo {SERVO_ID[i]}: reading jumped {int(j)} units between two samples, redo this test", end="")
+                if input("\n  Enter = keep, r = redo: ").strip().lower() != "r":
+                    break
+            rows += [[test, *row] for row in log]
+            save_csv(name, ["test", "ms", *JOINT_ORDER], rows)
+        summary(leg, idx, rows)
+
+
+def summary(leg, idx, rows):
+    raw = np.array([r[2:] for r in rows])[:, idx]
+    test = np.array([r[0] for r in rows])
+    rel = (raw - STAND[idx]) * SIGN[idx] * UNIT  # deg from the standing pose, + = outward
+    print(f"\n--- {leg}: raw units, and degrees from the standing pose (+ = outward) ---")
+    for k, n in enumerate(("hip", "front", "rear")):
+        for label, sel in ((f"{n} (own test)", test == n), (f"{n} (all tests)", test != "")):
+            q = raw[sel, k]
+            print(f"{SERVO_ID[idx[k]]}  {label:22s} raw {int(q.min()):4d}..{int(q.max()):<4d} "
+                  f"stand {STAND[idx[k]]:4d}   {rel[sel, k].min():7.1f}..{rel[sel, k].max():.1f} deg")
+    for name, value, ends in (
+            ("V", rel[:, 1] + rel[:, 2], ("most closed", "most open")),
+            ("swing", (rel[:, 1] - rel[:, 2]) / 2, ("most backward", "most forward"))):
+        sel = np.flatnonzero(test == name)
+        for end, i in zip(ends, (sel[value[sel].argmin()], sel[value[sel].argmax()])):
+            print(f"{name:5s} {end:14s} {value[i]:7.1f} deg   with front arm {int(raw[i, 1])}, rear arm {int(raw[i, 2])}")
+    bend = []
+    for f, r in np.radians((raw[:, 1:] - ZERO[idx[1:]]) * SIGN[idx[1:]] * UNIT):
+        with np.errstate(invalid="ignore"):
+            _, tip, p, u = closure(f, r)
+            bend.append(np.degrees(np.arccos(u @ (p - tip) / np.linalg.norm(p - tip))))
+    print(f"Angle between shank and short link: {np.nanmin(bend):.0f}..{np.nanmax(bend):.0f} deg (depends on ZERO)")
 
 
 def step(robot, args):
@@ -255,6 +300,7 @@ def fit(args):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=("limits", "step", "push", "imu", "fit"))
+    ap.add_argument("--leg", choices=LEGS, help="limits: one leg only (default all four)")
     ap.add_argument("--joint", choices=JOINT_ORDER, default="RH_hip")
     ap.add_argument("--deg", type=float, nargs="+", help="step or push sizes, deg")
     ap.add_argument("--lever", type=float, help="push: hip axis to foot, mm")
