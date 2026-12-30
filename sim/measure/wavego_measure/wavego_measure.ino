@@ -120,7 +120,15 @@ void stream() {
 }
 
 void imuMean() {
-  if (!imuOk) { Serial.println("ERR,IMU not found"); return; }
+  if (!imuOk) {
+    Serial.printf("ERR,IMU not found (chip id 0x%02X, expected 0xEA). I2C devices:", imu.whoAmI());
+    for (int a = 1; a < 127; a++) {
+      Wire.beginTransmission(a);
+      if (Wire.endTransmission() == 0) Serial.printf(" 0x%02X", a);
+    }
+    Serial.println();
+    return;
+  }
   float s[6] = {0};
   int n = 0;
   uint32_t t0 = millis();
@@ -146,6 +154,11 @@ void setup() {
   limp();
   Wire.begin(32, 33);
   Wire.setClock(400000);
+  // The IMU keeps its register bank when only the ESP32 reboots, but the library assumes bank 0.
+  Wire.beginTransmission(0x68);
+  Wire.write(0x7F);
+  Wire.write(0);
+  Wire.endTransmission();
   imuOk = imu.init();
   imu.setAccRange(ICM20948_ACC_RANGE_4G);
   imu.setGyrRange(ICM20948_GYRO_RANGE_1000);
