@@ -36,8 +36,7 @@ class SimESP32:
         self.rng = np.random.default_rng(seed)
         self.pending, self.reply, self.t = [], b"", 0.0
         self.delay, self.zero_err = DELAY, np.zeros(12)
-        if perturb:
-            self.perturb()
+        self.lopsided = perturb                             # applied after the fall, as in training
 
     def perturb(self):
         """A robot that differs from the model, in the ranges used in training (env._randomize)."""
@@ -46,7 +45,7 @@ class SimESP32:
         m.body_mass[:] *= scale
         m.body_inertia[:] *= scale * u(0.8, 1.6)
         m.body_ipos[m.body("base").id, :2] += u(-0.008, 0.008, 2)
-        mujoco.mj_setConst(m, self.d)
+        mujoco.mj_setConst(m, mujoco.MjData(m))             # not self.d: it holds the fall
         m.geom_friction[:, 0] *= u(0.6, 1.3)
         k = u(0.8, 2.5)
         m.actuator_gainprm[:, 0] *= k
@@ -63,6 +62,8 @@ class SimESP32:
             R = self.d.xmat[self.m.body("base").id].reshape(3, 3)
             ok = {"stand": R[2, 2] > 0.9, "belly": R[2, 2] > 0.7, "left": R[2, 1] < -0.7, "right": R[2, 1] > 0.7}
             if ok[kind] and np.abs(self.d.qvel).max() < 5:
+                if self.lopsided:
+                    self.perturb()
                 return
         raise RuntimeError("no '%s' landing in 50 drops" % kind)
 
