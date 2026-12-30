@@ -1,0 +1,185 @@
+Warp FutureWarning: Support for Python 3.10 is deprecated and will be removed in Warp 1.20. Please upgrade to Python 3.11 or newer.
+Warp 1.19.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 3060" (12 GiB, sm_86, mempool enabled)
+   Kernel cache:
+     /home/anhvu/.cache/warp/1.19.0
+/home/anhvu/.local/lib/python3.10/site-packages/warp/_src/types.py:3877: RuntimeWarning: overflow encountered in cast
+  arr = np.asarray(data, dtype=npdtype)
+Module reset_data__locals__reset_xfrc_applied_a0b243d9 a0b243d load on device 'cuda:0' took 0.47 ms  (cached)
+Module reset_data__locals__reset_M_75746178 7574617 load on device 'cuda:0' took 0.41 ms  (cached)
+Module reset_data__locals__reset_mocap_9bfd9313 9bfd931 load on device 'cuda:0' took 0.39 ms  (cached)
+Module reset_data__locals__reset_contact_45b60b23 45b60b2 load on device 'cuda:0' took 0.39 ms  (cached)
+Module reset_data__locals__reset_sleep_bafb6237 bafb623 load on device 'cuda:0' took 0.38 ms  (cached)
+Module reset_data__locals__reset_nworld_e71fb0b3 e71fb0b load on device 'cuda:0' took 0.42 ms  (cached)
+Module mujoco_warp._src.smooth 6774445 load on device 'cuda:0' took 1.04 ms  (cached)
+Module _subtree_com_acc__locals__kernel_3896ce10 3896ce1 load on device 'cuda:0' took 0.47 ms  (cached)
+Module _joint_tendon__locals__kernel_a3fb0007 a3fb000 load on device 'cuda:0' took 0.40 ms  (cached)
+Module _crb_accumulate__locals__kernel_90ab7522 90ab752 load on device 'cuda:0' took 0.42 ms  (cached)
+Module _tendon_armature__locals__kernel_543afa07 543afa0 load on device 'cuda:0' took 0.39 ms  (cached)
+Module _nxn_broadphase__locals__kernel_0dcff9d2 0dcff9d load on device 'cuda:0' took 0.78 ms  (cached)
+Module _nxn_broadphase__locals__kernel_0dcff9d2 1c34f5a load on device 'cuda:0' took 0.43 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_3886b96e 3886b96 load on device 'cuda:0' took 0.69 ms  (cached)
+Module mujoco_warp._src.constraint 9feb269 load on device 'cuda:0' took 0.42 ms  (cached)
+Module _equality_connect__locals__kernel_de8e9bb7 de8e9bb load on device 'cuda:0' took 0.51 ms  (cached)
+Module _friction_dof__locals__kernel_8d7e2098 8d7e209 load on device 'cuda:0' took 0.49 ms  (cached)
+Module _friction_tendon__locals__kernel_a62bab21 a62bab2 load on device 'cuda:0' took 0.51 ms  (cached)
+Module _limit_slide_hinge__locals__kernel_9089d689 9089d68 load on device 'cuda:0' took 0.45 ms  (cached)
+Module _limit_tendon__locals__kernel_b55bc9f8 b55bc9f load on device 'cuda:0' took 0.43 ms  (cached)
+Module _efc_contact_init__locals__kernel_535f37d9 535f37d load on device 'cuda:0' took 0.43 ms  (cached)
+Module _efc_contact_jac_dense__locals__kernel_53717041 719f586 load on device 'cuda:0' took 0.47 ms  (cached)
+Module _efc_contact_update__locals__kernel_a67f25cf a67f25c load on device 'cuda:0' took 0.45 ms  (cached)
+Module _transmission__locals__kernel_dea7390e dea7390 load on device 'cuda:0' took 0.76 ms  (cached)
+Module mujoco_warp._src.forward 8778b9a load on device 'cuda:0' took 0.64 ms  (cached)
+Module mujoco_warp._src.passive a541019 load on device 'cuda:0' took 0.51 ms  (cached)
+Module _spring_damper_tendon_passive__locals__kernel_721bf372 721bf37 load on device 'cuda:0' took 0.40 ms  (cached)
+Module _gravity_force__locals__kernel_ae06eb60 ae06eb6 load on device 'cuda:0' took 0.54 ms  (cached)
+Module _qfrc_passive_kernel__locals__kernel_887f05a4 887f05a load on device 'cuda:0' took 0.42 ms  (cached)
+Module _cfrc_backward__locals__kernel_a834cc03 a834cc0 load on device 'cuda:0' took 0.42 ms  (cached)
+Module _tendon_bias_coef__locals__kernel_d558aacd d558aac load on device 'cuda:0' took 0.41 ms  (cached)
+Module _tendon_bias_qfrc__locals__kernel_57fdeeaf 57fdeea load on device 'cuda:0' took 0.41 ms  (cached)
+Module mujoco_warp._src.sensor 5f5ff21 load on device 'cuda:0' took 0.86 ms  (cached)
+Module _tendon_actuator_force__locals__kernel_5af12e9b 5af12e9 load on device 'cuda:0' took 0.41 ms  (cached)
+Module _qfrc_actuator__locals__kernel_cc8a1793 cc8a179 load on device 'cuda:0' took 0.40 ms  (cached)
+Module _qfrc_smooth__locals__kernel_5d93552d 5d93552 load on device 'cuda:0' took 0.41 ms  (cached)
+Module mujoco_warp._src.support d4bd46c load on device 'cuda:0' took 0.42 ms  (cached)
+Module _tile_cholesky_factorize_solve_block__locals__kernel_402c9780 071d460 load on device 'cuda:0' took 26.64 ms  (cached)
+Module _solve_init_dof__locals__kernel_08db194e 08db194 load on device 'cuda:0' took 0.47 ms  (cached)
+Module mujoco_warp._src.solver cd4ec3c load on device 'cuda:0' took 0.48 ms  (cached)
+Module _solve_init_jaref_kernel__locals__kernel_f3faa7d3 f3faa7d load on device 'cuda:0' took 0.43 ms  (cached)
+Module mul_m_kernel__locals___mul_m_2eb0ef19 2eb0ef1 load on device 'cuda:0' took 0.41 ms  (cached)
+Module _update_constraint_efc__locals__kernel_c81c55ec c81c55e load on device 'cuda:0' took 0.43 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_1f63a94a 1f63a94 load on device 'cuda:0' took 0.41 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_eeeb13da eeeb13d load on device 'cuda:0' took 0.78 ms  (cached)
+Module _update_gradient_grad__locals__kernel_6b3af6f7 6b3af6f load on device 'cuda:0' took 0.54 ms  (cached)
+Module _update_gradient_JTDAJ_dense_tiled__locals__kernel_41db9a4b c260b6b load on device 'cuda:0' took 0.82 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_4a2c5804 d2685ca load on device 'cuda:0' took 27.74 ms  (cached)
+Module _linesearch_iterative_kernel__locals__kernel_9aa5b9f0 e8cc716 load on device 'cuda:0' took 0.77 ms  (cached)
+Module _update_constraint_efc__locals__kernel_00702e1f 00702e1 load on device 'cuda:0' took 0.48 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_8e350d39 8e350d3 load on device 'cuda:0' took 0.44 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_ba7e8e2f ba7e8e2 load on device 'cuda:0' took 0.42 ms  (cached)
+Module _update_gradient_grad__locals__kernel_1403d5a7 1403d5a load on device 'cuda:0' took 0.49 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_19c12bb4 bb6e29d load on device 'cuda:0' took 27.58 ms  (cached)
+Module _solve_done__locals__kernel_f10f2c47 f10f2c4 load on device 'cuda:0' took 0.60 ms  (cached)
+Module _cfrc_ext_equality__locals__kernel_96b88f04 96b88f0 load on device 'cuda:0' took 0.45 ms  (cached)
+Module _cfrc_ext_contact__locals__kernel_b7525636 b752563 load on device 'cuda:0' took 0.41 ms  (cached)
+Module _cfrc_ext_tendon_constraint__locals__kernel_0405d60f 0405d60 load on device 'cuda:0' took 0.41 ms  (cached)
+Module _cfrc_ext_tendon_actuator__locals__kernel_72e3e7e3 72e3e7e load on device 'cuda:0' took 1.13 ms  (cached)
+Module _cfrc_ext_spatial_tendon__locals__kernel_a77dc84d a77dc84 load on device 'cuda:0' took 0.48 ms  (cached)
+Module mujoco_warp._src.derivative 82b7ef7 load on device 'cuda:0' took 0.63 ms  (cached)
+Module _qderiv_actuator_passive_actuation_sparse__locals__kernel_5819db2b 5819db2 load on device 'cuda:0' took 0.43 ms  (cached)
+Module _next_time_builder__locals___next_time_1cb22d2e 1cb22d2 load on device 'cuda:0' took 0.43 ms  (cached)
+fall states: {'stand': 256, 'belly': 256, 'left': 256, 'right': 256, 'back': 256}
+Module mujoco_warp._src.set_const 48565fa load on device 'cuda:0' took 0.69 ms  (cached)
+Module _accumulate_subtreemass__locals__kernel_5a45d022 5a45d02 load on device 'cuda:0' took 0.47 ms  (cached)
+Module _tile_cholesky_factorize_block__locals__kernel_8625e536 ffa6836 load on device 'cuda:0' took 18.44 ms  (cached)
+Module _tile_cholesky_solve_block__locals__kernel_12a4fa15 58d03fe load on device 'cuda:0' took 15.93 ms  (cached)
+/home/anhvu/wave_go_ref_learning/robot_wavego_quadruped/sim/rl/train.py:173: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  f"reward={ret_sum / max(ret_n, 1):.1f} {rate} noise={float(log_std.exp().mean()):.2f}", flush=True)
+steps=0.2M/200M fps=66664 reward=3.7 stand=0% belly=0% left=0% right=0% noise=0.20
+steps=2.0M/200M fps=70928 reward=41.7 stand=70% belly=70% left=0% right=0% noise=0.18
+steps=3.9M/200M fps=71602 reward=127.0 stand=100% belly=100% left=44% right=46% noise=0.15
+steps=5.9M/200M fps=73155 reward=160.2 stand=100% belly=94% left=50% right=68% noise=0.13
+steps=7.9M/200M fps=74755 reward=173.9 stand=100% belly=96% left=40% right=73% noise=0.12
+steps=9.8M/200M fps=75560 reward=188.6 stand=100% belly=100% left=50% right=80% noise=0.10
+steps=11.8M/200M fps=76012 reward=197.1 stand=100% belly=92% left=51% right=65% noise=0.09
+steps=13.8M/200M fps=76710 reward=202.6 stand=100% belly=100% left=42% right=82% noise=0.09
+steps=15.7M/200M fps=77098 reward=203.3 stand=100% belly=100% left=46% right=87% noise=0.08
+steps=17.7M/200M fps=77704 reward=209.6 stand=100% belly=98% left=34% right=76% noise=0.08
+steps=19.7M/200M fps=78120 reward=210.5 stand=100% belly=97% left=28% right=89% noise=0.08
+steps=21.6M/200M fps=78506 reward=209.9 stand=100% belly=97% left=41% right=85% noise=0.08
+steps=23.6M/200M fps=78931 reward=209.7 stand=100% belly=100% left=45% right=73% noise=0.08
+steps=25.6M/200M fps=79260 reward=212.7 stand=100% belly=100% left=47% right=97% noise=0.08
+steps=27.5M/200M fps=79599 reward=211.9 stand=100% belly=100% left=53% right=92% noise=0.08
+steps=29.5M/200M fps=79864 reward=214.7 stand=100% belly=100% left=42% right=87% noise=0.08
+steps=31.5M/200M fps=80175 reward=208.4 stand=100% belly=98% left=44% right=79% noise=0.08
+steps=33.4M/200M fps=80452 reward=210.6 stand=100% belly=100% left=46% right=88% noise=0.08
+steps=35.4M/200M fps=80694 reward=212.0 stand=100% belly=100% left=33% right=95% noise=0.08
+steps=37.4M/200M fps=80902 reward=213.9 stand=100% belly=97% left=51% right=79% noise=0.08
+steps=39.3M/200M fps=80942 reward=217.2 stand=100% belly=100% left=55% right=89% noise=0.08
+steps=41.3M/200M fps=80783 reward=216.3 stand=100% belly=100% left=46% right=89% noise=0.08
+steps=43.3M/200M fps=80613 reward=217.4 stand=100% belly=98% left=50% right=83% noise=0.08
+steps=45.2M/200M fps=80547 reward=217.7 stand=100% belly=100% left=51% right=83% noise=0.08
+steps=47.2M/200M fps=80403 reward=218.0 stand=100% belly=94% left=51% right=85% noise=0.08
+steps=49.2M/200M fps=80191 reward=216.9 stand=100% belly=100% left=71% right=83% noise=0.08
+steps=51.1M/200M fps=80064 reward=218.1 stand=100% belly=100% left=58% right=93% noise=0.08
+steps=53.1M/200M fps=79931 reward=219.8 stand=100% belly=100% left=50% right=85% noise=0.08
+steps=55.1M/200M fps=79761 reward=220.0 stand=100% belly=100% left=59% right=89% noise=0.08
+steps=57.0M/200M fps=79652 reward=220.8 stand=100% belly=100% left=53% right=82% noise=0.08
+steps=59.0M/200M fps=79590 reward=220.3 stand=100% belly=100% left=59% right=85% noise=0.08
+steps=60.9M/200M fps=79598 reward=220.5 stand=100% belly=97% left=65% right=91% noise=0.08
+steps=62.9M/200M fps=79604 reward=222.0 stand=100% belly=100% left=51% right=89% noise=0.08
+steps=64.9M/200M fps=79477 reward=224.2 stand=100% belly=98% left=54% right=82% noise=0.08
+steps=66.8M/200M fps=78503 reward=222.0 stand=100% belly=100% left=61% right=85% noise=0.08
+steps=68.8M/200M fps=77839 reward=224.8 stand=100% belly=100% left=77% right=80% noise=0.08
+steps=70.8M/200M fps=77896 reward=224.9 stand=100% belly=97% left=52% right=83% noise=0.08
+steps=72.7M/200M fps=77928 reward=225.2 stand=100% belly=95% left=55% right=73% noise=0.08
+steps=74.7M/200M fps=77181 reward=223.7 stand=100% belly=100% left=78% right=95% noise=0.08
+steps=76.7M/200M fps=76938 reward=223.6 stand=100% belly=100% left=54% right=92% noise=0.08
+steps=78.6M/200M fps=76389 reward=226.8 stand=100% belly=100% left=60% right=87% noise=0.08
+steps=80.6M/200M fps=75986 reward=226.9 stand=100% belly=100% left=55% right=88% noise=0.08
+steps=82.6M/200M fps=75683 reward=224.3 stand=100% belly=97% left=61% right=83% noise=0.08
+steps=84.5M/200M fps=75538 reward=223.9 stand=100% belly=98% left=56% right=91% noise=0.08
+steps=86.5M/200M fps=75576 reward=227.0 stand=100% belly=100% left=67% right=92% noise=0.08
+steps=88.5M/200M fps=75630 reward=224.5 stand=100% belly=100% left=68% right=80% noise=0.08
+steps=90.4M/200M fps=75665 reward=225.2 stand=100% belly=100% left=53% right=89% noise=0.08
+steps=92.4M/200M fps=75758 reward=227.2 stand=100% belly=98% left=68% right=85% noise=0.08
+steps=94.4M/200M fps=75801 reward=224.3 stand=100% belly=100% left=43% right=88% noise=0.08
+steps=96.3M/200M fps=75823 reward=225.1 stand=100% belly=100% left=49% right=90% noise=0.08
+steps=98.3M/200M fps=75856 reward=226.9 stand=100% belly=100% left=71% right=95% noise=0.08
+steps=100.3M/200M fps=75882 reward=228.5 stand=100% belly=100% left=57% right=84% noise=0.08
+steps=102.2M/200M fps=75878 reward=229.3 stand=100% belly=98% left=79% right=90% noise=0.08
+steps=104.2M/200M fps=75821 reward=225.6 stand=100% belly=100% left=59% right=79% noise=0.08
+steps=106.2M/200M fps=75745 reward=227.5 stand=100% belly=100% left=77% right=89% noise=0.08
+steps=108.1M/200M fps=75385 reward=229.0 stand=100% belly=100% left=61% right=88% noise=0.08
+steps=110.1M/200M fps=74807 reward=229.3 stand=100% belly=97% left=63% right=81% noise=0.08
+steps=112.1M/200M fps=74675 reward=230.8 stand=100% belly=100% left=54% right=84% noise=0.08
+steps=114.0M/200M fps=74448 reward=227.4 stand=100% belly=100% left=78% right=86% noise=0.08
+steps=116.0M/200M fps=74252 reward=227.7 stand=100% belly=100% left=68% right=81% noise=0.08
+steps=118.0M/200M fps=73769 reward=228.0 stand=100% belly=100% left=57% right=93% noise=0.08
+steps=119.9M/200M fps=73316 reward=228.6 stand=100% belly=100% left=79% right=79% noise=0.08
+steps=121.9M/200M fps=72885 reward=230.4 stand=100% belly=100% left=68% right=87% noise=0.08
+steps=123.9M/200M fps=72487 reward=227.8 stand=100% belly=100% left=61% right=80% noise=0.08
+steps=125.8M/200M fps=72102 reward=229.8 stand=100% belly=100% left=61% right=85% noise=0.08
+steps=127.8M/200M fps=71725 reward=230.7 stand=100% belly=100% left=58% right=80% noise=0.08
+steps=129.8M/200M fps=71364 reward=230.0 stand=100% belly=98% left=83% right=77% noise=0.08
+steps=131.7M/200M fps=71014 reward=228.4 stand=98% belly=100% left=67% right=86% noise=0.08
+steps=133.7M/200M fps=70691 reward=234.0 stand=100% belly=100% left=73% right=83% noise=0.08
+steps=135.7M/200M fps=70373 reward=230.6 stand=100% belly=100% left=70% right=88% noise=0.08
+steps=137.6M/200M fps=70076 reward=231.2 stand=97% belly=100% left=67% right=84% noise=0.08
+steps=139.6M/200M fps=69778 reward=232.6 stand=100% belly=100% left=70% right=89% noise=0.08
+steps=141.6M/200M fps=69499 reward=230.6 stand=100% belly=97% left=64% right=88% noise=0.08
+steps=143.5M/200M fps=69225 reward=230.8 stand=100% belly=98% left=77% right=85% noise=0.08
+steps=145.5M/200M fps=68956 reward=231.2 stand=97% belly=93% left=59% right=80% noise=0.08
+steps=147.5M/200M fps=68691 reward=231.0 stand=100% belly=100% left=62% right=88% noise=0.08
+steps=149.4M/200M fps=68726 reward=227.5 stand=100% belly=100% left=69% right=88% noise=0.08
+steps=151.4M/200M fps=68853 reward=230.1 stand=100% belly=100% left=66% right=85% noise=0.08
+steps=153.4M/200M fps=69006 reward=230.3 stand=100% belly=100% left=73% right=86% noise=0.08
+steps=155.3M/200M fps=69156 reward=231.3 stand=100% belly=98% left=76% right=91% noise=0.08
+steps=157.3M/200M fps=69303 reward=234.2 stand=100% belly=100% left=77% right=84% noise=0.08
+steps=159.3M/200M fps=69447 reward=233.4 stand=100% belly=100% left=71% right=82% noise=0.08
+steps=161.2M/200M fps=69559 reward=229.6 stand=100% belly=100% left=56% right=84% noise=0.08
+steps=163.2M/200M fps=69638 reward=232.1 stand=100% belly=100% left=65% right=97% noise=0.08
+steps=165.2M/200M fps=69675 reward=231.0 stand=100% belly=98% left=70% right=97% noise=0.08
+steps=167.1M/200M fps=69744 reward=233.3 stand=100% belly=100% left=73% right=74% noise=0.08
+steps=169.1M/200M fps=69820 reward=232.3 stand=97% belly=100% left=78% right=86% noise=0.08
+steps=171.0M/200M fps=69890 reward=235.2 stand=100% belly=100% left=78% right=86% noise=0.08
+steps=173.0M/200M fps=69960 reward=233.9 stand=100% belly=100% left=66% right=82% noise=0.08
+steps=175.0M/200M fps=70027 reward=234.5 stand=95% belly=100% left=66% right=86% noise=0.08
+steps=176.9M/200M fps=70109 reward=232.8 stand=97% belly=97% left=74% right=76% noise=0.08
+steps=178.9M/200M fps=70135 reward=234.7 stand=100% belly=97% left=79% right=90% noise=0.08
+steps=180.9M/200M fps=70181 reward=234.6 stand=98% belly=100% left=74% right=80% noise=0.08
+steps=182.8M/200M fps=70234 reward=234.1 stand=100% belly=97% left=76% right=93% noise=0.08
+steps=184.8M/200M fps=70313 reward=234.6 stand=97% belly=97% left=68% right=78% noise=0.08
+steps=186.8M/200M fps=70415 reward=231.8 stand=100% belly=100% left=80% right=100% noise=0.08
+steps=188.7M/200M fps=70512 reward=235.3 stand=100% belly=98% left=72% right=78% noise=0.08
+steps=190.7M/200M fps=70616 reward=231.7 stand=100% belly=100% left=69% right=86% noise=0.08
+steps=192.7M/200M fps=70716 reward=233.2 stand=97% belly=98% left=64% right=94% noise=0.08
+steps=194.6M/200M fps=70813 reward=234.7 stand=100% belly=100% left=58% right=91% noise=0.08
+steps=196.6M/200M fps=70909 reward=233.7 stand=100% belly=100% left=72% right=93% noise=0.08
+steps=198.6M/200M fps=70986 reward=233.1 stand=100% belly=100% left=77% right=75% noise=0.08
+steps=200.0M/200M fps=71043 reward=234.6 stand=100% belly=100% left=83% right=96% noise=0.08
+DONE

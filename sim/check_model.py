@@ -2,7 +2,7 @@
 import mujoco
 import numpy as np
 
-from build_model import HERE, JOINT_ORDER, LEGS, STALL_TORQUE, W, HIP_DROP, leg_ik
+from build_model import ARM_MEAN, ARM_SWING, HERE, JOINT_ORDER, LEGS, STALL_TORQUE, W, HIP_DROP, leg_ik
 
 m = mujoco.MjModel.from_xml_path(str(HERE / "scene.xml"))
 
@@ -64,9 +64,15 @@ rng = np.random.default_rng(0)
 lo, hi = m.actuator_ctrlrange.T
 g, over = 0, 0
 d = new()
+stand = d.ctrl.copy()
 for i in range(int(20 / m.opt.timestep)):
     if i % 25 == 0:
-        d.ctrl[:] = rng.uniform(lo, hi)
+        for l in LEGS:                    # random targets inside the measured pair limits
+            a = {n: JOINT_ORDER.index(f"{l}_{n}") for n in ("front", "rear", "hip")}
+            w0 = (stand[a["front"]] - stand[a["rear"]]) / 2
+            mean, swing = rng.uniform(*np.radians(ARM_MEAN)), w0 + rng.uniform(*np.radians(ARM_SWING))
+            d.ctrl[a["front"]], d.ctrl[a["rear"]] = mean + swing, mean - swing
+            d.ctrl[a["hip"]] = rng.uniform(lo[a["hip"]], hi[a["hip"]])
     mujoco.mj_step(m, d)
     g = max(g, gap(d))
     over = max(over, (m.tendon_range[:, 0] - d.ten_length).max(), (d.ten_length - m.tendon_range[:, 1]).max())

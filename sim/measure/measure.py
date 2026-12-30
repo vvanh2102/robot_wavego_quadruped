@@ -24,9 +24,10 @@ sys.path.insert(0, str(HERE.parent))
 from build_model import JOINT_ORDER, LEGS, STALL_TORQUE, closure  # noqa: E402
 
 DATA = HERE / "data"
-# {"T":105} values of this robot (24/12/2026) and ServoDirection from BodyCtrl.h
-ZERO = np.array([389, 671, 730, 356, 371, 678, 635, 412, 376, 718, 713, 387])
-# {"T":106} raw reading of this robot standing (30/12/2026). A reference pose, its angles are not known.
+# Zero derived from STAND below: the robot was standing as after {"T":114,"h":95}, whose joint angles
+# are known from the firmware IK (truncated to whole degrees, as allJointAngle does).
+ZERO = np.array([371, 622, 727, 349, 414, 706, 646, 445, 363, 732, 647, 334])
+# {"T":106} raw reading of this robot standing after {"T":114,"h":95} (30/12/2026).
 STAND = np.array([528, 503, 717, 359, 499, 515, 489, 564, 373, 722, 562, 525])
 SIGN = np.array([1, -1, -1, 1, 1, -1, -1, 1, 1, -1, -1, 1])
 SERVO_ID = [53, 52, 51, 41, 42, 43, 23, 22, 21, 31, 32, 33]

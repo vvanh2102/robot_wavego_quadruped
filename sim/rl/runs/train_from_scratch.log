@@ -1,0 +1,102 @@
+Warp FutureWarning: Support for Python 3.10 is deprecated and will be removed in Warp 1.20. Please upgrade to Python 3.11 or newer.
+Warp 1.19.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 3060" (12 GiB, sm_86, mempool enabled)
+   Kernel cache:
+     /home/anhvu/.cache/warp/1.19.0
+/home/anhvu/.local/lib/python3.10/site-packages/warp/_src/types.py:3877: RuntimeWarning: overflow encountered in cast
+  arr = np.asarray(data, dtype=npdtype)
+Module reset_data__locals__reset_xfrc_applied_a0b243d9 a0b243d load on device 'cuda:0' took 0.46 ms  (cached)
+Module reset_data__locals__reset_M_75746178 7574617 load on device 'cuda:0' took 0.39 ms  (cached)
+Module reset_data__locals__reset_mocap_9bfd9313 9bfd931 load on device 'cuda:0' took 0.40 ms  (cached)
+Module reset_data__locals__reset_contact_45b60b23 45b60b2 load on device 'cuda:0' took 0.51 ms  (cached)
+Module reset_data__locals__reset_sleep_bafb6237 bafb623 load on device 'cuda:0' took 0.48 ms  (cached)
+Module reset_data__locals__reset_nworld_e71fb0b3 e71fb0b load on device 'cuda:0' took 0.43 ms  (cached)
+Module mujoco_warp._src.smooth 6774445 load on device 'cuda:0' took 1.04 ms  (cached)
+Module _subtree_com_acc__locals__kernel_3896ce10 3896ce1 load on device 'cuda:0' took 0.43 ms  (cached)
+Module _joint_tendon__locals__kernel_a3fb0007 a3fb000 load on device 'cuda:0' took 0.39 ms  (cached)
+Module _crb_accumulate__locals__kernel_90ab7522 90ab752 load on device 'cuda:0' took 0.41 ms  (cached)
+Module _tendon_armature__locals__kernel_543afa07 543afa0 load on device 'cuda:0' took 0.40 ms  (cached)
+Module _nxn_broadphase__locals__kernel_0dcff9d2 0dcff9d load on device 'cuda:0' took 0.46 ms  (cached)
+Module _nxn_broadphase__locals__kernel_0dcff9d2 1c34f5a load on device 'cuda:0' took 0.63 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_3886b96e 3886b96 load on device 'cuda:0' took 0.93 ms  (cached)
+Module mujoco_warp._src.constraint 9feb269 load on device 'cuda:0' took 0.43 ms  (cached)
+Module _equality_connect__locals__kernel_de8e9bb7 de8e9bb load on device 'cuda:0' took 0.52 ms  (cached)
+Module _friction_dof__locals__kernel_8d7e2098 8d7e209 load on device 'cuda:0' took 0.48 ms  (cached)
+Module _friction_tendon__locals__kernel_a62bab21 a62bab2 load on device 'cuda:0' took 0.59 ms  (cached)
+Module _limit_slide_hinge__locals__kernel_9089d689 9089d68 load on device 'cuda:0' took 0.46 ms  (cached)
+Module _limit_tendon__locals__kernel_b55bc9f8 b55bc9f load on device 'cuda:0' took 0.48 ms  (cached)
+Module _efc_contact_init__locals__kernel_535f37d9 535f37d load on device 'cuda:0' took 0.43 ms  (cached)
+Module _efc_contact_jac_dense__locals__kernel_53717041 719f586 load on device 'cuda:0' took 0.60 ms  (cached)
+Module _efc_contact_update__locals__kernel_a67f25cf a67f25c load on device 'cuda:0' took 0.77 ms  (cached)
+Module _transmission__locals__kernel_dea7390e dea7390 load on device 'cuda:0' took 0.52 ms  (cached)
+Module mujoco_warp._src.forward 8778b9a load on device 'cuda:0' took 0.67 ms  (cached)
+Module mujoco_warp._src.passive a541019 load on device 'cuda:0' took 0.49 ms  (cached)
+Module _spring_damper_tendon_passive__locals__kernel_721bf372 721bf37 load on device 'cuda:0' took 0.41 ms  (cached)
+Module _gravity_force__locals__kernel_ae06eb60 ae06eb6 load on device 'cuda:0' took 0.49 ms  (cached)
+Module _qfrc_passive_kernel__locals__kernel_887f05a4 887f05a load on device 'cuda:0' took 0.42 ms  (cached)
+Module _cfrc_backward__locals__kernel_a834cc03 a834cc0 load on device 'cuda:0' took 0.43 ms  (cached)
+Module _tendon_bias_coef__locals__kernel_d558aacd d558aac load on device 'cuda:0' took 0.42 ms  (cached)
+Module _tendon_bias_qfrc__locals__kernel_57fdeeaf 57fdeea load on device 'cuda:0' took 0.41 ms  (cached)
+Module mujoco_warp._src.sensor 5f5ff21 load on device 'cuda:0' took 0.88 ms  (cached)
+Module _tendon_actuator_force__locals__kernel_5af12e9b 5af12e9 load on device 'cuda:0' took 0.57 ms  (cached)
+Module _qfrc_actuator__locals__kernel_cc8a1793 cc8a179 load on device 'cuda:0' took 0.43 ms  (cached)
+Module _qfrc_smooth__locals__kernel_5d93552d 5d93552 load on device 'cuda:0' took 0.55 ms  (cached)
+Module mujoco_warp._src.support d4bd46c load on device 'cuda:0' took 0.44 ms  (cached)
+Module _tile_cholesky_factorize_solve_block__locals__kernel_402c9780 071d460 load on device 'cuda:0' took 26.78 ms  (cached)
+Module _solve_init_dof__locals__kernel_08db194e 08db194 load on device 'cuda:0' took 0.47 ms  (cached)
+Module mujoco_warp._src.solver cd4ec3c load on device 'cuda:0' took 0.51 ms  (cached)
+Module _solve_init_jaref_kernel__locals__kernel_f3faa7d3 f3faa7d load on device 'cuda:0' took 0.44 ms  (cached)
+Module mul_m_kernel__locals___mul_m_2eb0ef19 2eb0ef1 load on device 'cuda:0' took 0.43 ms  (cached)
+Module _update_constraint_efc__locals__kernel_c81c55ec c81c55e load on device 'cuda:0' took 0.42 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_1f63a94a 1f63a94 load on device 'cuda:0' took 0.42 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_eeeb13da eeeb13d load on device 'cuda:0' took 0.42 ms  (cached)
+Module _update_gradient_grad__locals__kernel_6b3af6f7 6b3af6f load on device 'cuda:0' took 0.40 ms  (cached)
+Module _update_gradient_JTDAJ_dense_tiled__locals__kernel_41db9a4b c260b6b load on device 'cuda:0' took 0.84 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_4a2c5804 d2685ca load on device 'cuda:0' took 27.24 ms  (cached)
+Module _linesearch_iterative_kernel__locals__kernel_9aa5b9f0 e8cc716 load on device 'cuda:0' took 0.63 ms  (cached)
+Module _update_constraint_efc__locals__kernel_00702e1f 00702e1 load on device 'cuda:0' took 0.47 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_8e350d39 8e350d3 load on device 'cuda:0' took 0.51 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_ba7e8e2f ba7e8e2 load on device 'cuda:0' took 0.40 ms  (cached)
+Module _update_gradient_grad__locals__kernel_1403d5a7 1403d5a load on device 'cuda:0' took 0.51 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_19c12bb4 bb6e29d load on device 'cuda:0' took 27.95 ms  (cached)
+Module _solve_done__locals__kernel_f10f2c47 f10f2c4 load on device 'cuda:0' took 0.49 ms  (cached)
+Module _cfrc_ext_equality__locals__kernel_96b88f04 96b88f0 load on device 'cuda:0' took 0.76 ms  (cached)
+Module _cfrc_ext_contact__locals__kernel_b7525636 b752563 load on device 'cuda:0' took 0.42 ms  (cached)
+Module _cfrc_ext_tendon_constraint__locals__kernel_0405d60f 0405d60 load on device 'cuda:0' took 0.44 ms  (cached)
+Module _cfrc_ext_tendon_actuator__locals__kernel_72e3e7e3 72e3e7e load on device 'cuda:0' took 0.60 ms  (cached)
+Module _cfrc_ext_spatial_tendon__locals__kernel_a77dc84d a77dc84 load on device 'cuda:0' took 0.43 ms  (cached)
+Module mujoco_warp._src.derivative 82b7ef7 load on device 'cuda:0' took 0.59 ms  (cached)
+Module _qderiv_actuator_passive_actuation_sparse__locals__kernel_5819db2b 5819db2 load on device 'cuda:0' took 0.45 ms  (cached)
+Module _next_time_builder__locals___next_time_1cb22d2e 1cb22d2 load on device 'cuda:0' took 0.44 ms  (cached)
+fall states: {'stand': 256, 'belly': 256, 'left': 256, 'right': 256, 'back': 256}
+Module mujoco_warp._src.set_const 48565fa load on device 'cuda:0' took 0.70 ms  (cached)
+Module _accumulate_subtreemass__locals__kernel_5a45d022 5a45d02 load on device 'cuda:0' took 0.48 ms  (cached)
+Module _tile_cholesky_factorize_block__locals__kernel_8625e536 ffa6836 load on device 'cuda:0' took 18.41 ms  (cached)
+Module _tile_cholesky_solve_block__locals__kernel_12a4fa15 58d03fe load on device 'cuda:0' took 15.77 ms  (cached)
+/home/anhvu/wave_go_ref_learning/robot_wavego_quadruped/sim/rl/train.py:166: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  f"reward={ret_sum / max(ret_n, 1):.1f} {rate} noise={float(log_std.exp().mean()):.2f}", flush=True)
+steps=0.2M/200M fps=79067 reward=3.1 stand=0% belly=0% left=0% right=0% noise=0.25
+steps=2.0M/200M fps=84823 reward=33.1 stand=54% belly=42% left=0% right=0% noise=0.21
+steps=3.9M/200M fps=86517 reward=76.6 stand=49% belly=56% left=0% right=0% noise=0.18
+steps=5.9M/200M fps=87577 reward=82.6 stand=69% belly=71% left=0% right=0% noise=0.15
+steps=7.9M/200M fps=87868 reward=85.4 stand=63% belly=64% left=0% right=0% noise=0.13
+steps=9.8M/200M fps=88125 reward=92.6 stand=40% belly=28% left=0% right=0% noise=0.11
+steps=11.8M/200M fps=88185 reward=95.8 stand=5% belly=4% left=0% right=0% noise=0.10
+steps=13.8M/200M fps=87946 reward=95.0 stand=4% belly=2% left=0% right=0% noise=0.09
+steps=15.7M/200M fps=86858 reward=98.7 stand=15% belly=3% left=0% right=0% noise=0.09
+steps=17.7M/200M fps=85740 reward=102.0 stand=15% belly=14% left=0% right=0% noise=0.08
+steps=19.7M/200M fps=85108 reward=101.1 stand=10% belly=19% left=0% right=0% noise=0.08
+steps=21.6M/200M fps=84519 reward=104.8 stand=22% belly=20% left=0% right=0% noise=0.08
+steps=23.6M/200M fps=83762 reward=106.1 stand=13% belly=13% left=0% right=0% noise=0.08
+steps=25.6M/200M fps=83147 reward=107.5 stand=16% belly=21% left=0% right=0% noise=0.08
+steps=27.5M/200M fps=82555 reward=105.8 stand=20% belly=19% left=0% right=0% noise=0.08
+steps=29.5M/200M fps=80214 reward=110.5 stand=27% belly=22% left=0% right=0% noise=0.08
+steps=31.5M/200M fps=79131 reward=109.4 stand=17% belly=27% left=0% right=0% noise=0.08
+steps=33.4M/200M fps=78434 reward=107.1 stand=15% belly=16% left=0% right=0% noise=0.08
+steps=35.4M/200M fps=77236 reward=108.0 stand=18% belly=19% left=0% right=0% noise=0.08
+steps=37.4M/200M fps=76191 reward=110.5 stand=20% belly=26% left=0% right=0% noise=0.08
+steps=39.3M/200M fps=75343 reward=111.9 stand=16% belly=16% left=0% right=0% noise=0.08
