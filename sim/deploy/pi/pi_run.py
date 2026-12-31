@@ -15,10 +15,10 @@ import numpy as np
 
 import core as C
 
-B = np.load(Path(__file__).with_name("bundle.npz"))
+B = dict(np.load(Path(__file__).with_name("bundle.npz")))      # all in memory: test_sil.py forks
 UNIT = np.radians(float(B["unit_deg"]))
 ZERO, SIGN, IMU_TO_BODY = B["zero"], B["sign"], B["body_from_imu"]
-TAB = {k[4:]: B[k] for k in B.files if k.startswith("tab_")}
+TAB = {k[4:]: B[k] for k in B if k.startswith("tab_")}
 STAND = TAB["stand"]
 SERVO_ID = np.array([53, 52, 51, 41, 42, 43, 23, 22, 21, 31, 32, 33])   # firmware order
 TRIM_MAX = np.radians(5)

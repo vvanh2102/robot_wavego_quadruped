@@ -39,20 +39,23 @@ class SimESP32:
         self.lopsided = perturb                             # applied after the fall, as in training
 
     def perturb(self):
-        """A robot that differs from the model, in the ranges used in training (env._randomize)."""
-        m, u = self.m, self.rng.uniform
-        scale = u(0.9, 1.15)
+        """A robot that differs from the model, in the ranges used in training (env.vary)."""
+        m, base, S = self.m, self.m.body("base").id, C.SPREAD
+        u = lambda name, n=None: self.rng.uniform(*S[name], n)
+        m.body_ipos[base] += self.rng.uniform(-1, 1, 3) * S["com"] * m.body_mass.sum() / m.body_mass[base]
+        scale = u("mass")
         m.body_mass[:] *= scale
-        m.body_inertia[:] *= scale * u(0.8, 1.6)
-        m.body_ipos[m.body("base").id, :2] += u(-0.008, 0.008, 2)
+        m.body_inertia[:] *= scale
         mujoco.mj_setConst(m, mujoco.MjData(m))             # not self.d: it holds the fall
-        m.geom_friction[:, 0] *= u(0.6, 1.3)
-        k = u(0.8, 2.5)
-        m.actuator_gainprm[:, 0] *= k
-        m.actuator_biasprm[:, 1] *= k
-        m.actuator_forcerange[:] *= u(0.8, 1.1)
+        m.geom_friction[:, 0] *= u("friction")
+        each = u("servo", 12)
+        stall, kp = u("stall") * each, u("kp") * each
+        m.actuator_gainprm[:, 0], m.actuator_biasprm[:, 1] = kp, -kp
+        m.actuator_forcerange[:] = np.stack((-stall, stall), 1)
+        m.dof_damping[[m.joint(j).dofadr[0] for j in C.B.JOINT_ORDER]] = stall / u("speed")
         self.gain = m.actuator_gainprm.copy(), m.actuator_biasprm.copy()
-        self.delay, self.zero_err = u(0.016, 0.032), np.radians(2) * self.rng.standard_normal(12)
+        self.delay = 0.004 * self.rng.integers(*S["delay"], endpoint=True)
+        self.zero_err = np.radians(S["angle"]) * self.rng.standard_normal(12)
 
     def fall(self, kind):
         """Like env.make_falls: drop again until the robot really lies that way."""

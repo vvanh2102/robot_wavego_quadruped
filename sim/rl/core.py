@@ -7,7 +7,7 @@ import numpy as np
 
 DT = 0.02                    # 50 Hz control
 RATE = 10.0                  # rad/s limit on every servo command (fit: about 11)
-HISTORY = 3
+HISTORY = 5                  # frames the policy sees: must cover the command delay (up to 80 ms)
 KINDS = ("stand", "belly", "left", "right", "back")
 HIP, FRONT, REAR = [2, 3, 8, 9], [0, 4, 6, 10], [1, 5, 7, 11]
 

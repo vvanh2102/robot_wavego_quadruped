@@ -5,7 +5,7 @@ import numpy as np
 import torch
 import warp
 
-from common import DT, FRONT, HIP, HISTORY, KINDS, M, RATE, REAR, RESIDUAL, SIM, tables
+from common import DT, FRONT, HIP, HISTORY, KINDS, M, RATE, REAR, RESIDUAL, SIM, SPREAD, tables
 
 dev = "cuda"
 STALL = 2.3 * 0.0980665          # Nm, SC09 at 6 V (not yet measured on this robot)
@@ -117,6 +117,39 @@ class Sim:
         return toes, body
 
 
+def vary(sim, r, k):
+    """Give the worlds of `sim` k different robots (world i is robot i % k), around the measured one."""
+    m = sim.m
+    tile = lambda a: np.tile(a, (sim.n // k,) + (1,) * (a.ndim - 1)).astype(np.float32)
+    put = lambda a, dtype: warp.array(tile(a), dtype=dtype, device=dev)
+    u = lambda name, s=1: r.uniform(*SPREAD[name], (k, s))
+    base, vid = sim.base, sim.vid.cpu().numpy()
+    mass = u("mass")
+    ipos = np.repeat(m.body_ipos[None], k, 0)
+    ipos[:, base] += r.uniform(-1, 1, (k, 3)) * SPREAD["com"] * m.body_mass.sum() / m.body_mass[base]
+    fric = np.repeat(m.geom_friction[None], k, 0)
+    fric[..., 0] *= u("friction")
+    each = u("servo", 12)
+    stall, kp = u("stall") * each, u("kp") * each
+    gain = np.repeat(m.actuator_gainprm[None], k, 0)
+    bias = np.repeat(m.actuator_biasprm[None], k, 0)
+    gain[..., 0], bias[..., 1] = kp, -kp
+    damp = np.repeat(m.dof_damping[None], k, 0)
+    damp[:, vid] = stall / u("speed")
+    vec10 = warp.types.vector(10, warp.float32)
+    M = sim.M
+    M.body_mass = put(m.body_mass * mass, warp.float32)
+    M.body_inertia = put(m.body_inertia[None] * mass[..., None], warp.vec3)
+    M.body_ipos = put(ipos, warp.vec3)
+    M.geom_friction = put(fric, warp.vec3)
+    M.actuator_gainprm, M.actuator_biasprm = put(gain, vec10), put(bias, vec10)
+    M.actuator_forcerange = put(np.stack((-stall, stall), 2), warp.vec2)
+    M.dof_damping = put(damp, warp.float32)
+    mjw.set_const(M, sim.D)
+    sim.delay[:] = T(tile(r.integers(*SPREAD["delay"], k, endpoint=True)), torch.long)
+    sim.zero_err[:] = T(tile(np.radians(SPREAD["angle"]) * r.standard_normal((k, 12))))
+
+
 def make_falls(per_kind, seed):
     """Drop the robot with powered servos holding a random pose -> (qpos, command) per kind."""
     g = torch.Generator(device=dev).manual_seed(seed)
@@ -159,7 +192,7 @@ class Env(Sim):
         super().__init__(n)
         self.randomize_on = randomize
         if randomize:
-            self._randomize(np.random.default_rng(seed))
+            vary(self, np.random.default_rng(seed), n)      # its own physics for every robot, kept for the whole training
         probs = PROBS if kinds is None else [float(k in kinds) for k in KINDS]
         self.probs = T(probs)
         z = lambda *s, **k: torch.zeros(s, device=dev, **k)
@@ -168,31 +201,6 @@ class Env(Sim):
         self.next_push = z(n)
         self.length = round(6.0 / DT)
         self.reset(torch.ones(n, dtype=torch.bool, device=dev))
-
-    def _randomize(self, r):
-        """Every virtual robot gets its own physics, kept for the whole training."""
-        m, n = self.m, self.n
-        put = lambda a, dtype: warp.array(a.astype(np.float32), dtype=dtype, device=dev)
-        u = lambda lo, hi: r.uniform(lo, hi, (n, 1))
-        scale = u(0.9, 1.15)
-        self.M.body_mass = put(m.body_mass * scale, warp.float32)
-        self.M.body_inertia = put(m.body_inertia[None] * (scale * u(0.8, 1.6))[..., None], warp.vec3)
-        ipos = np.repeat(m.body_ipos[None], n, 0)
-        ipos[:, self.base, :2] += r.uniform(-0.008, 0.008, (n, 2))      # centre of mass is not measured
-        self.M.body_ipos = put(ipos, warp.vec3)
-        mjw.set_const(self.M, self.D)
-        fric = np.repeat(m.geom_friction[None], n, 0)
-        fric[..., 0] *= u(0.6, 1.3)
-        self.M.geom_friction = put(fric, warp.vec3)
-        k = u(0.8, 2.5)                                                 # fitted kp is a lower end
-        gain = np.repeat(m.actuator_gainprm[None], n, 0)
-        gain[..., 0] *= k
-        bias = np.repeat(m.actuator_biasprm[None], n, 0)
-        bias[..., 1] *= k
-        vec10 = warp.types.vector(10, warp.float32)
-        self.M.actuator_gainprm = put(gain, vec10)
-        self.M.actuator_biasprm = put(bias, vec10)
-        self.M.actuator_forcerange = put(m.actuator_forcerange[None] * u(0.8, 1.1)[..., None], warp.vec2)
 
     def sense(self):
         s = warp.to_torch(self.D.sensordata)
@@ -224,9 +232,10 @@ class Env(Sim):
         self.place(ids, self.pool[kind, j], self.pool_cmd[kind, j])
         noise = 1.0 if self.randomize_on else 0.0
         self.gyro_bias[ids] = noise * 0.03 * torch.randn(k, 3, device=dev)
-        self.zero_err[ids] = noise * float(np.radians(2)) * torch.randn(k, 12, device=dev)
+        self.zero_err[ids] = noise * float(np.radians(SPREAD["angle"])) * torch.randn(k, 12, device=dev)
         if self.randomize_on:
-            self.delay[ids] = torch.randint(4, 9, (k,), device=dev)     # 16..32 ms
+            lo, hi = SPREAD["delay"]
+            self.delay[ids] = torch.randint(lo, hi + 1, (k,), device=dev)
         self.t[ids] = 0
         self.stable[ids] = 0
         self.next_push[ids] = 1.5 + 2.0 * torch.rand(k, device=dev)
@@ -262,10 +271,12 @@ class Env(Sim):
         pose = torch.exp(-2.0 * ((q[:, self.qid] - self.stand) ** 2).mean(1))
         good = up.clamp_min(0) ** 2
         force = warp.to_torch(self.D.actuator_force)
+        load = force / warp.to_torch(self.M.actuator_forcerange)[..., 1]        # 1 = all a servo can give
         reward = 0.2 * ((up + 1) / 2 + good * height + 0.6 * good * pose + 0.1 * good * ntoe
                         + 1.0 * standing + 0.6 * good * (ntoe == 4) - 0.3 * body.float()
                         - 0.15 * ((self.command - previous) ** 2).mean(1) / (RATE * DT) ** 2
                         - 0.05 * (force * self.qvel[:, self.vid]).abs().mean(1)
+                        - 0.3 * (load ** 2).mean(1)                     # also when a jammed servo does not turn
                         - 0.02 * (self.qvel[:, :2] ** 2).sum(1))
         bad = ~(torch.isfinite(q).all(1) & torch.isfinite(self.qvel).all(1)) | (self.qvel.abs().amax(1) > 200)
         reward = torch.where(bad, torch.zeros_like(reward), reward)

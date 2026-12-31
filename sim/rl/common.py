@@ -13,6 +13,18 @@ sys.path[:0] = [str(SIM), str(SIM / "measure")]
 import build_model as B      # noqa: E402
 import measure as M          # noqa: E402  (ZERO, SIGN of this robot)
 
+# How much the robots of search.py, train.py and test_sil.py differ from the measured one
+SPREAD = dict(
+    mass=(0.95, 1.05),            # x
+    com=(0.004, 0.004, 0.003),    # m, whole robot, + and -
+    friction=(0.6, 1.3),          # x
+    servo=(0.8, 1.2),             # x, each servo on its own: torque and stiffness
+    stall=(0.28, 0.42),           # Nm
+    kp=(1.0, 2.4),                # Nm/rad
+    speed=(7.5, 12),              # rad/s without load
+    delay=(7, 20),                # physics steps of 4 ms: 28..80 ms
+    angle=2)                      # deg, std of the error of every joint angle
+
 
 def tables(stand):
     """Limits in rad for a stand pose (12 angles)."""
