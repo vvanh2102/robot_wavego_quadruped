@@ -1,7 +1,6 @@
 """Watch a found motion or a trained policy in the MuJoCo viewer (CPU).
 
 python3 watch.py belly                  # motion from runs/motions.npz (also: left, right, back)
-python3 watch.py left --torque 1.5      # the motion found with 1.5x torque
 python3 watch.py left --policy runs/policy/last     # newest policy of a training run
 """
 import argparse
@@ -15,12 +14,10 @@ import common as C
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("kind", choices=C.KINDS[1:])
-ap.add_argument("--torque", type=float, default=1.0, choices=(1.0, 1.5))
 ap.add_argument("--policy", help="policy .npz instead of the open-loop motion")
 a = ap.parse_args()
 
 m = mujoco.MjModel.from_xml_path(str(C.SIM / "scene.xml"))
-m.actuator_forcerange[:] *= a.torque
 d = mujoco.MjData(m)
 acts = [m.actuator(i).name for i in range(m.nu)]
 qid = np.array([m.joint(j).qposadr[0] for j in acts])
@@ -42,7 +39,8 @@ if a.policy:
     layers = [(z[f"w{i}"], z[f"b{i}"]) for i in range(int(z["layers"]))]
 else:
     z = np.load(C.RL / "runs/motions.npz")
-    seq, plen = z[f"{a.kind}_x{a.torque}"], int(z["plen"])
+    seq, plen = z[f"{a.kind}_x1.0"], int(z["plen"])
+WAIT = 25                                               # stand command before the motion, as in search.py
 
 
 def policy(x):
@@ -82,7 +80,7 @@ with mujoco.viewer.launch_passive(m, d) as viewer:
         command = fall()
         viewer.sync()
         time.sleep(1.0)
-        prev = command
+        sent = [command] * 4                                    # last commands, newest first
         tilt = C.Tilt(d.sensordata[acc_adr:acc_adr + 3] / 9.81)
         frames = None
         sup = C.Supervisor(z["left"], z["right"], z["plen"]) if a.policy and "left" in z else None
@@ -98,11 +96,12 @@ with mujoco.viewer.launch_passive(m, d) as viewer:
                 else:
                     action = policy(np.concatenate(frames))
             else:
-                action = seq[t // plen] if t < len(seq) * plen else np.zeros(12)
-            prev, command = command, C.next_command(command, action, tab)
-            d.ctrl[:] = prev                                    # 24 ms command delay
-            mujoco.mj_step(m, d, nstep=sub)
-            d.ctrl[:] = command
+                action = seq[(t - WAIT) // plen] if 0 <= t - WAIT < len(seq) * plen else np.zeros(12)
+            command = C.next_command(command, action, tab)
+            sent = [command] + sent[:3]
+            for old, steps in ((3, 3), (2, sub - 3)):           # 52 ms command delay
+                d.ctrl[:] = sent[old]
+                mujoco.mj_step(m, d, nstep=steps)
             if sup:
                 sup.advance(tilt.up)
             viewer.sync()

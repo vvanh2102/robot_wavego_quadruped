@@ -20,6 +20,9 @@ UNIT = np.radians(float(B["unit_deg"]))
 ZERO, SIGN, IMU_TO_BODY = B["zero"], B["sign"], B["body_from_imu"]
 TAB = {k[4:]: B[k] for k in B.files if k.startswith("tab_")}
 STAND = TAB["stand"]
+SERVO_ID = np.array([53, 52, 51, 41, 42, 43, 23, 22, 21, 31, 32, 33])   # firmware order
+TRIM_MAX = np.radians(5)
+BLOCKED = np.radians(15)                  # standing: a joint this far behind for 0.5 s is jammed
 LAYERS = [(B[f"w{i}"], B[f"b{i}"]) for i in range(int(B["layers"]))]
 
 
@@ -39,6 +42,7 @@ class Robot:
         self.s = link
         self.raw = None
         self.failed = 0                      # reads in a row with something missing
+        self.log = []                        # run: t, mode, command 12, q 12, up 3, acc 3, gyro 3
         end = time.monotonic() + 4           # opening the port reboots the ESP32
         while time.monotonic() < end:
             line = self.s.readline().decode(errors="replace").strip()
@@ -69,11 +73,11 @@ class Robot:
         missing = raw < 0
         if missing.any():
             if self.raw is None:
-                raise SystemExit("No answer from servos, firmware order index: %s" % np.flatnonzero(missing).tolist())
+                raise SystemExit("No answer from servo IDs %s" % SERVO_ID[missing].tolist())
             raw[missing] = self.raw[missing]
         self.failed = self.failed + 1 if missing.any() else 0
         if self.failed > 25:
-            raise SystemExit("A servo stopped answering.")
+            raise SystemExit("Servo IDs %s stopped answering." % SERVO_ID[missing].tolist())
         self.raw = raw
         acc = IMU_TO_BODY @ np.array(f[13:16], float)
         gyro = IMU_TO_BODY @ np.radians(np.array(f[16:19], float))
@@ -161,15 +165,17 @@ def run(robot, args):
     q, acc, gyro = robot.read()
     tilt = C.Tilt(acc)
     command = STAND.copy()
+    trim = np.zeros(12)                  # without policy: slowly pushes sagging joints back to the stand pose
     frames = [C.frame(tilt.up, gyro - bias, q, command, STAND)] * C.HISTORY
     sup = C.Supervisor(B["left"], B["right"], B["plen"])
     tries = upright = late = k = 0
+    behind = np.zeros(12, int)
     start = next_t = last = time.monotonic()
     while not args.seconds or time.monotonic() - start < args.seconds:
         base, extra = sup.extra()
         action = base if args.no_policy else base + C.RESIDUAL * net(np.concatenate(frames + [extra]))
         command = C.next_command(command, action, TAB)
-        robot.goal(command)
+        robot.goal(command + trim)
         next_t += C.DT
         wait = next_t - time.monotonic()
         if wait > 0:
@@ -180,6 +186,15 @@ def run(robot, args):
         q, acc, gyro = robot.read()
         now = time.monotonic()
         up, last = tilt.update(acc, gyro - bias, now - last), now
+        robot.log.append(np.concatenate(([now - start, sup.mode], command + trim, q, up, acc, gyro - bias)))
+        behind = np.where((np.abs(command + trim - q) > BLOCKED) & (sup.mode == 0), behind + 1, 0)
+        if behind.max() > 25:
+            print("Servo IDs %s are blocked, motors off to protect them." % SERVO_ID[behind > 25].tolist())
+            return
+        if args.no_policy and not sup.mode and up[2] > 0.9:
+            trim = np.clip(trim + C.DT * (command - q), -TRIM_MAX, TRIM_MAX)
+        else:
+            trim = np.zeros(12)
         frames = frames[1:] + [C.frame(up, gyro - bias, q, command, STAND)]
         mode = sup.mode
         sup.advance(up)
@@ -205,6 +220,7 @@ def main(argv=None):
     ap.add_argument("--no-policy", action="store_true", help="searched motions only")
     ap.add_argument("--max-tries", type=int, default=3, help="side attempts in a row before motors off")
     ap.add_argument("--seconds", type=float, default=0, help="stop after this long (0 = until Ctrl-C)")
+    ap.add_argument("--log", help="run: save every step to this .npy file")
     args = ap.parse_args(argv)
     robot = Robot(args.port, args.baud)
     try:
@@ -214,6 +230,9 @@ def main(argv=None):
     finally:
         robot.limp()
         print("motors off")
+        if args.log and robot.log:
+            np.save(args.log, np.array(robot.log))
+            print("saved", args.log)
 
 
 if __name__ == "__main__":

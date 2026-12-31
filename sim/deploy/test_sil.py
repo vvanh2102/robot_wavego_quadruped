@@ -20,7 +20,7 @@ import common as C     # noqa: E402
 import pi_run as P     # noqa: E402
 
 KINDS = ("stand", "belly", "left", "right")
-DELAY = 0.024          # s, command to servo
+DELAY = 0.052          # s, command to servo
 
 
 class SimESP32:

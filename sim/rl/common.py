@@ -17,12 +17,14 @@ import measure as M          # noqa: E402  (ZERO, SIGN of this robot)
 def tables(stand):
     """Limits in rad for a stand pose (12 angles)."""
     w0 = (stand[FRONT] - stand[REAR]) / 2
-    servo = np.sort(np.stack([(np.array([20, 1003]) - z) * s * np.radians(M.UNIT)
-                              for z, s in zip(M.ZERO, M.SIGN)]), axis=1)     # what the servos can be told
+    told = np.sort(np.stack([(np.array([20, 1003]) - z) * s * np.radians(M.UNIT)
+                             for z, s in zip(M.ZERO, M.SIGN)]), axis=1)      # what the servos can be told
+    stop = np.radians([B.stops(j) for j in B.JOINT_ORDER]) + np.radians(B.STOP_MARGIN) * np.array([1, -1])
+    lo, hi = np.maximum(told[:, 0], stop[:, 0]), np.minimum(told[:, 1], stop[:, 1])
     return dict(
         stand=stand,
-        hip0=stand[HIP], hip_lo=np.full(4, np.radians(B.HIP_RANGE[0])), hip_hi=np.full(4, np.radians(B.HIP_RANGE[1])),
+        hip0=stand[HIP], hip_lo=lo[HIP], hip_hi=hi[HIP],
         m0=(stand[FRONT] + stand[REAR]) / 2,
         m_lo=np.full(4, np.radians(B.ARM_MEAN[0])), m_hi=np.full(4, np.radians(B.ARM_MEAN[1])),
         w0=w0, w_lo=w0 + np.radians(B.ARM_SWING[0]), w_hi=w0 + np.radians(B.ARM_SWING[1]),
-        servo_lo=servo[:, 0], servo_hi=servo[:, 1])
+        servo_lo=lo, servo_hi=hi)

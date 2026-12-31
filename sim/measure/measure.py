@@ -21,17 +21,16 @@ import numpy as np
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent))
-from build_model import JOINT_ORDER, LEGS, STALL_TORQUE, closure  # noqa: E402
+from build_model import JOINT_ORDER, LEGS, STALL_TORQUE, STAND_DEG, closure  # noqa: E402
 
 DATA = HERE / "data"
-# Zero derived from STAND below: the robot was standing as after {"T":114,"h":95}, whose joint angles
-# are known from the firmware IK (truncated to whole degrees, as allJointAngle does).
-ZERO = np.array([371, 622, 727, 349, 414, 706, 646, 445, 363, 732, 647, 334])
-# {"T":106} raw reading of this robot standing after {"T":114,"h":95} (30/12/2026).
+# {"T":106} raw reading of this robot standing (30/12/2026): the reference pose of the whole project.
 STAND = np.array([528, 503, 717, 359, 499, 515, 489, 564, 373, 722, 562, 525])
 SIGN = np.array([1, -1, -1, 1, 1, -1, -1, 1, 1, -1, -1, 1])
 SERVO_ID = [53, 52, 51, 41, 42, 43, 23, 22, 21, 31, 32, 33]
 UNIT = 300 / 1024  # deg
+# Reading at joint angle 0. Only follows from STAND and the real leg angles there; never set by hand.
+ZERO = STAND - SIGN / UNIT * [STAND_DEG[j[:2]][("front", "rear", "hip").index(j[3:])] for j in JOINT_ORDER]
 
 
 def to_deg(raw, i=slice(None)):

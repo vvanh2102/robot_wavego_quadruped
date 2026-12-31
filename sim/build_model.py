@@ -20,21 +20,29 @@ M_ARM = 0.004        # kg: one servo arm
 M_LINK = 0.003       # kg: short link
 M_SHANK = 0.007      # kg: long link with foot
 M_BASE = M_TOTAL - 4 * (M_HIP_BLOCK + 2 * M_ARM + M_LINK + M_SHANK)
-BASE_COM = (0.0, 0.0025, 0.020)   # m, in the base mesh frame
-# Joint limits measured by hand on the robot (measure/data/limits_*.csv), deg
-HIP_RANGE = (-6.5, 103.5)         # 10 in / 100 out from the stand pose (front legs can do more)
-ARM_RANGE = (-90, 155)            # one arm; the real limits are on the PAIR, below
-ARM_MEAN = (2.5, 53.5)            # (front + rear) / 2: how far the V is open
-ARM_SWING = (-95, 105)            # (front - rear) / 2 from the stand pose, + = whole V toward the head
-# Fitted on the RH hip step response (stall 0.226 Nm, fit error 0.29 deg); delay 23 ms is in rl/
-SERVO_KP = 1.25                   # Nm/rad
+BASE_COM = (0.0, 0.0025, 0.0275)  # m, in the base mesh frame; puts the whole robot 7.3 mm below the hip axis (hanging test)
+# Real joint angles at the servo reading measure.STAND (photo of the hanging robot + level floor), deg: front, rear, hip
+STAND_DEG = {"LF": (37.4, 45.0, 3.2), "LH": (34.4, 52.0, -1.3), "RF": (40.0, 43.0, 5.9), "RH": (39.6, 49.3, -1.3)}
+# Joint stops measured by hand (measure/data/limits_*.csv), deg from STAND, the tighter of left and right
+HIP_STOP = {"F": (-13.2, 141.8), "H": (-10.3, 105.2)}
+FRONT_STOP, REAR_STOP = (-68.8, 143.3), (-80.9, 125.4)
+STOP_MARGIN = 3                   # commands stay this far inside the stops
+ARM_MEAN = (5, 53.5)              # (front + rear) / 2: how far the V is open; the linkage is straight at 57.7
+ARM_SWING = (-95, 105)            # (front - rear) / 2 from STAND, + = whole V toward the head
+# Standing sag, step response and recorded roll; the command delay is in rl/env.py
+SERVO_KP = 1.4                    # Nm/rad
 ARMATURE = 2e-4                   # kg m^2, reflected rotor inertia
 FRICTIONLOSS = 0.015              # Nm
 FOOT_FRICTION = 0.8
 IMU_POS = (0.0, 0.0025, 0.030)    # m, in the base mesh frame
-# SC09 datasheet at 6 V
-STALL_TORQUE = 2.3 * 0.0980665            # Nm
-NO_LOAD_SPEED = 11.0                      # rad/s, from the step fit (datasheet 10.5 at 6 V)
+STALL_TORQUE = 2.3 * 0.0980665 * 9 / 6    # Nm, SC09 datasheet at 6 V scaled to the 9 V supply
+NO_LOAD_SPEED = 9.0                       # rad/s with the whole robot moving (one free servo: 11-14)
+# Pi case, from WAVEGO_3D_MODEL-main/assets/WAVEGO-RPi.pdf: (x, half width, z) in the base mesh frame, mm.
+# The edges are bevelled; a square box jams on its corners when the robot rolls over.
+CASE = {"case_main": ((48.4, 31.2, 38), (48.4, 32.8, 39.5), (48.4, 32.8, 44.9), (43, 32.8, 50.3), (41, 32.8, 52.6),
+                      (-32, 32.8, 52.6), (-32, 31.2, 38), (35, 25.5, 60), (-32, 25.5, 60), (24.3, 25, 62.9), (-23.3, 25, 62.9)),
+        "case_tail": ((-25, 31.2, 38), (-25, 32.8, 39.5), (-25, 32.8, 56.1), (-31.5, 24.6, 64.4), (-51.5, 24.6, 64.4),
+                      (-56.2, 30.8, 58), (-56.2, 32.8, 56.1), (-56.2, 32.8, 42), (-51, 31.2, 38))}
 # ---------------------------------------------------------------------------
 
 # Leg linkage, mm (BodyCtrl.cpp)
@@ -132,6 +140,19 @@ def v3(p, y=0.0):
     return f"{p[0]/1e3:.6f} {y/1e3:.6f} {-p[1]/1e3:.6f}"
 
 
+def stops(joint):
+    """(low, high) angle at the mechanical stops, deg."""
+    leg, part = joint.split("_")
+    lo, hi = {"hip": HIP_STOP[leg[1]], "front": FRONT_STOP, "rear": REAR_STOP}[part]
+    q = STAND_DEG[leg][("front", "rear", "hip").index(part)]
+    return q + lo, q + hi
+
+
+def case_mesh(name):
+    v = " ".join(f"{c / 1e3:.5f}" for x, w, z in CASE[name] for y in (-w, w) for c in (x, Y0 + y, z))
+    return f'<mesh name="{name}" vertex="{v}"/>'
+
+
 def leg_xml(name):
     fore, side = (1 if name[1] == "F" else -1), (1 if name[0] == "L" else -1)
     hip = np.array([X0 + fore * HIP_X, Y0 + side * HIP_Y, HIP_Z]) / 1e3
@@ -147,13 +168,14 @@ def leg_xml(name):
     cap = lambda a, b, m, cls: (f'<geom class="{cls}" type="capsule" size=".003" mass="{m}" {hit} '
                                 f'fromto="{v3(a)} {v3(b)}"/>')
     rear0, front0 = np.array([-S / 2, 0]), np.array([S / 2, 0])
+    span = {p: "{:.1f} {:.1f}".format(*stops(f"{name}_{p}")) for p in ("hip", "front", "rear")}
     return f"""
       <body name="{name}_hip" pos="{hip[0]:.6f} {hip[1]:.6f} {hip[2]:.6f}">
-        <joint name="{name}_hip" class="servo" axis="{side} 0 0" range="{HIP_RANGE[0]} {HIP_RANGE[1]}"/>
+        <joint name="{name}_hip" class="servo" axis="{side} 0 0" range="{span['hip']}"/>
         <geom class="body" type="box" size=".015 .0135 .0165" pos="{dx/1e3} {side*.0015} -.0065" mass="{M_HIP_BLOCK}"/>
         {mesh_geom("servo", name, centre=False)}
         <body name="{name}_rear_arm" pos="{(dx+rear0[0])/1e3:.6f} {side*W/1e3:.6f} {-HIP_DROP/1e3}">
-          <joint name="{name}_rear" class="servo" axis="0 1 0" range="{ARM_RANGE[0]} {ARM_RANGE[1]}"/>
+          <joint name="{name}_rear" class="servo" axis="0 1 0" range="{span['rear']}"/>
           {cap(o, k - rear0, M_ARM, "limb")}
           {mesh_geom("leg", name)}
           <body name="{name}_shank" pos="{v3(k - rear0)}">
@@ -167,7 +189,7 @@ def leg_xml(name):
           </body>
         </body>
         <body name="{name}_front_arm" pos="{(dx+front0[0])/1e3:.6f} {side*W/1e3:.6f} {-HIP_DROP/1e3}">
-          <joint name="{name}_front" class="servo" axis="0 -1 0" range="{ARM_RANGE[0]} {ARM_RANGE[1]}"/>
+          <joint name="{name}_front" class="servo" axis="0 -1 0" range="{span['front']}"/>
           {cap(o, f - front0, M_ARM, "limb")}
           {mesh_geom("leg", name)}
           <body name="{name}_link" pos="{v3(f - front0)}">
@@ -189,8 +211,7 @@ def bend_range():
 
 def pair_tendons(l):
     """Limits on the pair of arms of one leg: opening of the V and swing of the whole V."""
-    front, rear, _ = leg_ik(16 if l[1] == "F" else -16, 95, W)
-    w0 = np.degrees(front - rear) / 2
+    w0 = (STAND_DEG[l][0] - STAND_DEG[l][1]) / 2
     out = ""
     for name, c, (lo, hi) in (("mean", (0.5, 0.5), ARM_MEAN),
                               ("swing", (0.5, -0.5), (w0 + ARM_SWING[0], w0 + ARM_SWING[1]))):
@@ -234,7 +255,7 @@ def build():
     </default>
   </default>
   <asset><mesh name="base" file="base_link.STL" inertia="legacy"/>{"".join(
-    f'<mesh name="{p}_{i}_link" file="{p}_{i}_link.STL" inertia="legacy"/>' for p in ("servo", "leg", "foot") for i in (1, 2, 3, 4))}</asset>
+    f'<mesh name="{p}_{i}_link" file="{p}_{i}_link.STL" inertia="legacy"/>' for p in ("servo", "leg", "foot") for i in (1, 2, 3, 4))}{"".join(case_mesh(c) for c in CASE)}</asset>
   <worldbody>
     <body name="base" pos="0 0 0.13">
       <freejoint name="root"/>
@@ -244,7 +265,9 @@ def build():
       <geom name="trunk" class="body" type="box" size=".0525 .035 .022" pos="-.0005 .0025 .022"/>
       <geom name="spine" class="body" type="box" size=".080 .011 .0188" pos="-.0007 .0025 .0188"/>
       <geom name="head" class="body" type="box" size=".013 .031 .010" pos=".084 .0025 .019"/>
-      <geom name="pi" class="body" type="box" size=".0435 .028 .0085" pos="-.0155 .0005 .0505"/>{"".join(leg_xml(l) for l in LEGS)}
+      <geom name="case_main" class="body" type="mesh" mesh="case_main" mass="0" group="2" rgba=".15 .15 .17 1"/>
+      <geom name="case_tail" class="body" type="mesh" mesh="case_tail" mass="0" group="2" rgba=".15 .15 .17 1"/>
+      <geom name="antenna" class="body" type="capsule" size=".0041" fromto=".073 .0025 .045 .0523 .0025 .0647" mass="0" group="2" rgba=".1 .1 .1 1"/>{"".join(leg_xml(l) for l in LEGS)}
     </body>
   </worldbody>
   <tendon>{tendons}
@@ -261,23 +284,27 @@ def build():
 </mujoco>
 """
     (HERE / "wavego.xml").write_text(xml.replace("  KEY\n", ""))
-    m = mujoco.MjModel.from_xml_path(str(HERE / "wavego.xml"))
-    qpos, ctrl = stand_pose(m, 95)
+    m = mujoco.MjModel.from_xml_path(str(HERE / "scene.xml"))      # with the floor
+    qpos, ctrl = stand_pose(m)
     key = f'<keyframe>\n    <key name="stand" qpos="{vec(qpos)}" ctrl="{vec(ctrl)}"/>\n  </keyframe>'
     (HERE / "wavego.xml").write_text(xml.replace("KEY", key))
 
 
-def stand_pose(m, height):
-    """Same foot targets as standUp() in the firmware."""
+def stand_pose(m):
+    """The robot at rest on the floor with the servos holding STAND -> (qpos, servo targets)."""
     d = mujoco.MjData(m)
     d.qpos[:7] = [0, 0, 0, 1, 0, 0, 0]
     for l in LEGS:
-        q = leg_ik(16 if l[1] == "F" else -16, height, 25)
+        q = np.radians(STAND_DEG[l])
         for part, val in zip(("front", "rear", "hip", "shank", "link"), (*q, *passive(q[0], q[1]))):
             d.joint(f"{l}_{part}").qpos = val
     mujoco.mj_kinematics(m, d)
     d.qpos[2] = -min(d.site(f"{l}_foot").xpos[2] for l in LEGS)
-    return d.qpos.copy(), np.array([d.joint(j).qpos[0] for j in JOINT_ORDER])
+    d.ctrl[:] = [d.joint(j).qpos[0] for j in JOINT_ORDER]
+    for _ in range(500):                  # let it settle: the servos sag a little under the weight
+        mujoco.mj_step(m, d)
+    d.qpos[:2] = 0
+    return d.qpos.copy(), d.ctrl.copy()
 
 
 if __name__ == "__main__":

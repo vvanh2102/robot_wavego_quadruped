@@ -57,8 +57,9 @@ class Sim:
         self.acc_adr = int(m.sensor("imu_acc").adr[0])
         self.gyro_adr = int(m.sensor("imu_gyro").adr[0])
 
-        self.command, self.prev, self.prev2, self.zero_err = (torch.zeros(n, 12, device=dev) for _ in range(4))
-        self.delay = torch.full((n,), 6, dtype=torch.long, device=dev)      # physics steps: 24 ms
+        self.command, self.zero_err = (torch.zeros(n, 12, device=dev) for _ in range(2))
+        self.sent = torch.zeros(5, n, 12, device=dev)                       # last commands, newest first
+        self.delay = torch.full((n,), 13, dtype=torch.long, device=dev)     # physics steps: 52 ms (at most 20)
 
     def place(self, ids, qpos, command):
         """Put worlds `ids` at rest in `qpos`, holding `command`."""
@@ -67,7 +68,7 @@ class Sim:
         self.mask_t[ids] = True
         mjw.reset_data(self.M, self.D, reset=self.mask)
         self.qpos[ids] = qpos
-        self.command[ids] = self.prev[ids] = self.prev2[ids] = command
+        self.command[ids] = self.sent[:, ids] = command
         self.ctrl[ids] = command
 
     def next_command(self, action):
@@ -93,11 +94,12 @@ class Sim:
 
     def physics(self, command):
         """One control step (20 ms) with the new command."""
-        self.prev2, self.prev, self.command = self.prev, self.command, command
+        self.command = command
+        self.sent = torch.cat((command[None], self.sent[:-1]))
+        world = torch.arange(self.n, device=dev)
         for k in range(self.sub):
-            now = (k >= self.delay)[:, None]
-            last = (k + self.sub >= self.delay)[:, None]
-            self.ctrl[:] = torch.where(now, self.command, torch.where(last, self.prev, self.prev2)) - self.zero_err
+            age = ((self.delay - k + self.sub - 1) // self.sub).clamp_min(0)    # control steps, rounded up
+            self.ctrl[:] = self.sent[age, world] - self.zero_err
             mjw.step(self.M, self.D)
 
     def contacts(self):

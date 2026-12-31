@@ -16,27 +16,29 @@
     <default class="passive"><joint damping="1e-4" armature="1e-5"/></default>
     <default class="servo">
       <!-- damping = stall torque / no-load speed gives the DC motor speed-torque line -->
-      <joint damping="0.02050" armature="0.0002" frictionloss="0.015"/>
-      <position kp="1.25" forcerange="-0.2256 0.2256" inheritrange="1"/>
+      <joint damping="0.03759" armature="0.0002" frictionloss="0.015"/>
+      <position kp="1.4" forcerange="-0.3383 0.3383" inheritrange="1"/>
     </default>
   </default>
-  <asset><mesh name="base" file="base_link.STL" inertia="legacy"/><mesh name="servo_1_link" file="servo_1_link.STL" inertia="legacy"/><mesh name="servo_2_link" file="servo_2_link.STL" inertia="legacy"/><mesh name="servo_3_link" file="servo_3_link.STL" inertia="legacy"/><mesh name="servo_4_link" file="servo_4_link.STL" inertia="legacy"/><mesh name="leg_1_link" file="leg_1_link.STL" inertia="legacy"/><mesh name="leg_2_link" file="leg_2_link.STL" inertia="legacy"/><mesh name="leg_3_link" file="leg_3_link.STL" inertia="legacy"/><mesh name="leg_4_link" file="leg_4_link.STL" inertia="legacy"/><mesh name="foot_1_link" file="foot_1_link.STL" inertia="legacy"/><mesh name="foot_2_link" file="foot_2_link.STL" inertia="legacy"/><mesh name="foot_3_link" file="foot_3_link.STL" inertia="legacy"/><mesh name="foot_4_link" file="foot_4_link.STL" inertia="legacy"/></asset>
+  <asset><mesh name="base" file="base_link.STL" inertia="legacy"/><mesh name="servo_1_link" file="servo_1_link.STL" inertia="legacy"/><mesh name="servo_2_link" file="servo_2_link.STL" inertia="legacy"/><mesh name="servo_3_link" file="servo_3_link.STL" inertia="legacy"/><mesh name="servo_4_link" file="servo_4_link.STL" inertia="legacy"/><mesh name="leg_1_link" file="leg_1_link.STL" inertia="legacy"/><mesh name="leg_2_link" file="leg_2_link.STL" inertia="legacy"/><mesh name="leg_3_link" file="leg_3_link.STL" inertia="legacy"/><mesh name="leg_4_link" file="leg_4_link.STL" inertia="legacy"/><mesh name="foot_1_link" file="foot_1_link.STL" inertia="legacy"/><mesh name="foot_2_link" file="foot_2_link.STL" inertia="legacy"/><mesh name="foot_3_link" file="foot_3_link.STL" inertia="legacy"/><mesh name="foot_4_link" file="foot_4_link.STL" inertia="legacy"/><mesh name="case_main" vertex="0.04840 -0.02875 0.03800 0.04840 0.03365 0.03800 0.04840 -0.03035 0.03950 0.04840 0.03525 0.03950 0.04840 -0.03035 0.04490 0.04840 0.03525 0.04490 0.04300 -0.03035 0.05030 0.04300 0.03525 0.05030 0.04100 -0.03035 0.05260 0.04100 0.03525 0.05260 -0.03200 -0.03035 0.05260 -0.03200 0.03525 0.05260 -0.03200 -0.02875 0.03800 -0.03200 0.03365 0.03800 0.03500 -0.02305 0.06000 0.03500 0.02795 0.06000 -0.03200 -0.02305 0.06000 -0.03200 0.02795 0.06000 0.02430 -0.02255 0.06290 0.02430 0.02745 0.06290 -0.02330 -0.02255 0.06290 -0.02330 0.02745 0.06290"/><mesh name="case_tail" vertex="-0.02500 -0.02875 0.03800 -0.02500 0.03365 0.03800 -0.02500 -0.03035 0.03950 -0.02500 0.03525 0.03950 -0.02500 -0.03035 0.05610 -0.02500 0.03525 0.05610 -0.03150 -0.02215 0.06440 -0.03150 0.02705 0.06440 -0.05150 -0.02215 0.06440 -0.05150 0.02705 0.06440 -0.05620 -0.02835 0.05800 -0.05620 0.03325 0.05800 -0.05620 -0.03035 0.05610 -0.05620 0.03525 0.05610 -0.05620 -0.03035 0.04200 -0.05620 0.03525 0.04200 -0.05100 -0.02875 0.03800 -0.05100 0.03365 0.03800"/></asset>
   <worldbody>
     <body name="base" pos="0 0 0.13">
       <freejoint name="root"/>
-      <inertial pos="0 0.0025 0.02" mass="0.2465" diaginertia="0.000125715 0.000438852 0.000492096"/>
+      <inertial pos="0 0.0025 0.0275" mass="0.2465" diaginertia="0.000125715 0.000438852 0.000492096"/>
       <site name="imu" pos="0 0.0025 0.03"/>
       <geom class="visual" mesh="base"/>
       <geom name="trunk" class="body" type="box" size=".0525 .035 .022" pos="-.0005 .0025 .022"/>
       <geom name="spine" class="body" type="box" size=".080 .011 .0188" pos="-.0007 .0025 .0188"/>
       <geom name="head" class="body" type="box" size=".013 .031 .010" pos=".084 .0025 .019"/>
-      <geom name="pi" class="body" type="box" size=".0435 .028 .0085" pos="-.0155 .0005 .0505"/>
+      <geom name="case_main" class="body" type="mesh" mesh="case_main" mass="0" group="2" rgba=".15 .15 .17 1"/>
+      <geom name="case_tail" class="body" type="mesh" mesh="case_tail" mass="0" group="2" rgba=".15 .15 .17 1"/>
+      <geom name="antenna" class="body" type="capsule" size=".0041" fromto=".073 .0025 .045 .0523 .0025 .0647" mass="0" group="2" rgba=".1 .1 .1 1"/>
       <body name="LF_hip" pos="0.049300 0.028450 0.024000">
-        <joint name="LF_hip" class="servo" axis="1 0 0" range="-6.5 103.5"/>
+        <joint name="LF_hip" class="servo" axis="1 0 0" range="-10.0 145.0"/>
         <geom class="body" type="box" size=".015 .0135 .0165" pos="0.015 0.0015 -.0065" mass="0.05"/>
         <geom class="visual" mesh="servo_4_link" pos="0 0.000000 0" quat="0 0 .7071068 .7071068"/>
         <body name="LF_rear_arm" pos="0.008900 0.019150 -0.013">
-          <joint name="LF_rear" class="servo" axis="0 1 0" range="-90 155"/>
+          <joint name="LF_rear" class="servo" axis="0 1 0" range="-35.9 170.4"/>
           <geom class="limb" type="capsule" size=".003" mass="0.004" contype="3" fromto="0.000000 0.000000 -0.000000 0.000000 0.000000 -0.040000"/>
           <geom class="visual" mesh="leg_4_link" pos="0 -0.008659 0" quat=".5 -.5 .5 .5"/>
           <body name="LF_shank" pos="0.000000 0.000000 -0.040000">
@@ -50,7 +52,7 @@
           </body>
         </body>
         <body name="LF_front_arm" pos="0.021100 0.019150 -0.013">
-          <joint name="LF_front" class="servo" axis="0 -1 0" range="-90 155"/>
+          <joint name="LF_front" class="servo" axis="0 -1 0" range="-31.4 180.7"/>
           <geom class="limb" type="capsule" size=".003" mass="0.004" contype="3" fromto="0.000000 0.000000 -0.000000 0.000000 0.000000 -0.040000"/>
           <geom class="visual" mesh="leg_4_link" pos="0 -0.008659 0" quat=".5 -.5 .5 .5"/>
           <body name="LF_link" pos="0.000000 0.000000 -0.040000">
@@ -62,11 +64,11 @@
         </body>
       </body>
       <body name="LH_hip" pos="-0.050700 0.028450 0.024000">
-        <joint name="LH_hip" class="servo" axis="1 0 0" range="-6.5 103.5"/>
+        <joint name="LH_hip" class="servo" axis="1 0 0" range="-11.6 103.9"/>
         <geom class="body" type="box" size=".015 .0135 .0165" pos="-0.015 0.0015 -.0065" mass="0.05"/>
         <geom class="visual" mesh="servo_3_link" pos="0 0.000000 0" quat="0 0 .7071068 .7071068"/>
         <body name="LH_rear_arm" pos="-0.021100 0.019150 -0.013">
-          <joint name="LH_rear" class="servo" axis="0 1 0" range="-90 155"/>
+          <joint name="LH_rear" class="servo" axis="0 1 0" range="-28.9 177.4"/>
           <geom class="limb" type="capsule" size=".003" mass="0.004" conaffinity="2" fromto="0.000000 0.000000 -0.000000 0.000000 0.000000 -0.040000"/>
           <geom class="visual" mesh="leg_3_link" pos="0 -0.009064 0" quat=".5 -.5 .5 .5"/>
           <body name="LH_shank" pos="0.000000 0.000000 -0.040000">
@@ -80,7 +82,7 @@
           </body>
         </body>
         <body name="LH_front_arm" pos="-0.008900 0.019150 -0.013">
-          <joint name="LH_front" class="servo" axis="0 -1 0" range="-90 155"/>
+          <joint name="LH_front" class="servo" axis="0 -1 0" range="-34.4 177.7"/>
           <geom class="limb" type="capsule" size=".003" mass="0.004" conaffinity="2" fromto="0.000000 0.000000 -0.000000 0.000000 0.000000 -0.040000"/>
           <geom class="visual" mesh="leg_3_link" pos="0 -0.009064 0" quat=".5 -.5 .5 .5"/>
           <body name="LH_link" pos="0.000000 0.000000 -0.040000">
@@ -92,11 +94,11 @@
         </body>
       </body>
       <body name="RF_hip" pos="0.049300 -0.023550 0.024000">
-        <joint name="RF_hip" class="servo" axis="-1 0 0" range="-6.5 103.5"/>
+        <joint name="RF_hip" class="servo" axis="-1 0 0" range="-7.3 147.7"/>
         <geom class="body" type="box" size=".015 .0135 .0165" pos="0.015 -0.0015 -.0065" mass="0.05"/>
         <geom class="visual" mesh="servo_1_link" pos="0 0.000000 0" quat=".7071068 .7071068 0 0"/>
         <body name="RF_rear_arm" pos="0.008900 -0.019150 -0.013">
-          <joint name="RF_rear" class="servo" axis="0 1 0" range="-90 155"/>
+          <joint name="RF_rear" class="servo" axis="0 1 0" range="-37.9 168.4"/>
           <geom class="limb" type="capsule" size=".003" mass="0.004" contype="5" fromto="0.000000 0.000000 -0.000000 0.000000 0.000000 -0.040000"/>
           <geom class="visual" mesh="leg_1_link" pos="0 0.021954 0" quat=".5 .5 -.5 .5"/>
           <body name="RF_shank" pos="0.000000 0.000000 -0.040000">
@@ -110,7 +112,7 @@
           </body>
         </body>
         <body name="RF_front_arm" pos="0.021100 -0.019150 -0.013">
-          <joint name="RF_front" class="servo" axis="0 -1 0" range="-90 155"/>
+          <joint name="RF_front" class="servo" axis="0 -1 0" range="-28.8 183.3"/>
           <geom class="limb" type="capsule" size=".003" mass="0.004" contype="5" fromto="0.000000 0.000000 -0.000000 0.000000 0.000000 -0.040000"/>
           <geom class="visual" mesh="leg_1_link" pos="0 0.021954 0" quat=".5 .5 -.5 .5"/>
           <body name="RF_link" pos="0.000000 0.000000 -0.040000">
@@ -122,11 +124,11 @@
         </body>
       </body>
       <body name="RH_hip" pos="-0.050700 -0.023550 0.024000">
-        <joint name="RH_hip" class="servo" axis="-1 0 0" range="-6.5 103.5"/>
+        <joint name="RH_hip" class="servo" axis="-1 0 0" range="-11.6 103.9"/>
         <geom class="body" type="box" size=".015 .0135 .0165" pos="-0.015 -0.0015 -.0065" mass="0.05"/>
         <geom class="visual" mesh="servo_2_link" pos="0 0.000000 0" quat=".7071068 .7071068 0 0"/>
         <body name="RH_rear_arm" pos="-0.021100 -0.019150 -0.013">
-          <joint name="RH_rear" class="servo" axis="0 1 0" range="-90 155"/>
+          <joint name="RH_rear" class="servo" axis="0 1 0" range="-31.6 174.7"/>
           <geom class="limb" type="capsule" size=".003" mass="0.004" conaffinity="4" fromto="0.000000 0.000000 -0.000000 0.000000 0.000000 -0.040000"/>
           <geom class="visual" mesh="leg_2_link" pos="0 0.016167 0" quat=".5 .5 -.5 .5"/>
           <body name="RH_shank" pos="0.000000 0.000000 -0.040000">
@@ -140,7 +142,7 @@
           </body>
         </body>
         <body name="RH_front_arm" pos="-0.008900 -0.019150 -0.013">
-          <joint name="RH_front" class="servo" axis="0 -1 0" range="-90 155"/>
+          <joint name="RH_front" class="servo" axis="0 -1 0" range="-29.2 182.9"/>
           <geom class="limb" type="capsule" size=".003" mass="0.004" conaffinity="4" fromto="0.000000 0.000000 -0.000000 0.000000 0.000000 -0.040000"/>
           <geom class="visual" mesh="leg_2_link" pos="0 0.016167 0" quat=".5 .5 -.5 .5"/>
           <body name="RH_link" pos="0.000000 0.000000 -0.040000">
@@ -158,14 +160,14 @@
     <fixed name="LH_bend" limited="true" range="-0.0451 2.3111"><joint joint="LH_link" coef="1"/><joint joint="LH_front" coef="-1"/><joint joint="LH_rear" coef="-1"/><joint joint="LH_shank" coef="-1"/></fixed>
     <fixed name="RF_bend" limited="true" range="-0.0451 2.3111"><joint joint="RF_link" coef="1"/><joint joint="RF_front" coef="-1"/><joint joint="RF_rear" coef="-1"/><joint joint="RF_shank" coef="-1"/></fixed>
     <fixed name="RH_bend" limited="true" range="-0.0451 2.3111"><joint joint="RH_link" coef="1"/><joint joint="RH_front" coef="-1"/><joint joint="RH_rear" coef="-1"/><joint joint="RH_shank" coef="-1"/></fixed>
-    <fixed name="LF_mean" limited="true" range="0.0436 0.9338"><joint joint="LF_front" coef="0.5"/><joint joint="LF_rear" coef="0.5"/></fixed>
-    <fixed name="LF_swing" limited="true" range="-1.5667 1.9240"><joint joint="LF_front" coef="0.5"/><joint joint="LF_rear" coef="-0.5"/></fixed>
-    <fixed name="LH_mean" limited="true" range="0.0436 0.9338"><joint joint="LH_front" coef="0.5"/><joint joint="LH_rear" coef="0.5"/></fixed>
-    <fixed name="LH_swing" limited="true" range="-1.9458 1.5449"><joint joint="LH_front" coef="0.5"/><joint joint="LH_rear" coef="-0.5"/></fixed>
-    <fixed name="RF_mean" limited="true" range="0.0436 0.9338"><joint joint="RF_front" coef="0.5"/><joint joint="RF_rear" coef="0.5"/></fixed>
-    <fixed name="RF_swing" limited="true" range="-1.5667 1.9240"><joint joint="RF_front" coef="0.5"/><joint joint="RF_rear" coef="-0.5"/></fixed>
-    <fixed name="RH_mean" limited="true" range="0.0436 0.9338"><joint joint="RH_front" coef="0.5"/><joint joint="RH_rear" coef="0.5"/></fixed>
-    <fixed name="RH_swing" limited="true" range="-1.9458 1.5449"><joint joint="RH_front" coef="0.5"/><joint joint="RH_rear" coef="-0.5"/></fixed>
+    <fixed name="LF_mean" limited="true" range="0.0873 0.9338"><joint joint="LF_front" coef="0.5"/><joint joint="LF_rear" coef="0.5"/></fixed>
+    <fixed name="LF_swing" limited="true" range="-1.7244 1.7663"><joint joint="LF_front" coef="0.5"/><joint joint="LF_rear" coef="-0.5"/></fixed>
+    <fixed name="LH_mean" limited="true" range="0.0873 0.9338"><joint joint="LH_front" coef="0.5"/><joint joint="LH_rear" coef="0.5"/></fixed>
+    <fixed name="LH_swing" limited="true" range="-1.8117 1.6790"><joint joint="LH_front" coef="0.5"/><joint joint="LH_rear" coef="-0.5"/></fixed>
+    <fixed name="RF_mean" limited="true" range="0.0873 0.9338"><joint joint="RF_front" coef="0.5"/><joint joint="RF_rear" coef="0.5"/></fixed>
+    <fixed name="RF_swing" limited="true" range="-1.6842 1.8064"><joint joint="RF_front" coef="0.5"/><joint joint="RF_rear" coef="-0.5"/></fixed>
+    <fixed name="RH_mean" limited="true" range="0.0873 0.9338"><joint joint="RH_front" coef="0.5"/><joint joint="RH_rear" coef="0.5"/></fixed>
+    <fixed name="RH_swing" limited="true" range="-1.7427 1.7479"><joint joint="RH_front" coef="0.5"/><joint joint="RH_rear" coef="-0.5"/></fixed>
   </tendon>
   <equality>
     <connect name="LF_loop" site1="LF_loop_a" site2="LF_loop_b"/>
@@ -192,6 +194,6 @@
     <accelerometer name="imu_acc" site="imu"/>
   </sensor>
   <keyframe>
-    <key name="stand" qpos="0 0 0.0839755 1 0 0 0 0.0611255 0.611294 -1.49562 0.816164 1.50774 0.0611255 0.987404 -1.56138 0.441763 1.43251 0.0611255 0.611294 -1.49562 0.816164 1.50774 0.0611255 0.987404 -1.56138 0.441763 1.43251" ctrl="0.816164 0.611294 0.0611255 0.0611255 0.441763 0.987404 0.816164 0.611294 0.0611255 0.0611255 0.441763 0.987404"/>
+    <key name="stand" qpos="0 0 0.0794474 0.999818 0.0156919 -0.0108031 0.000450554 0.0720412 0.809113 -1.60285 0.681452 1.551 -0.00233582 0.952159 -1.75142 0.651194 1.66922 0.124015 0.782826 -1.6341 0.739712 1.59717 -0.0102994 0.904403 -1.79949 0.746069 1.74245" ctrl="0.652753 0.785398 0.0558505 -0.0226893 0.600393 0.907571 0.698132 0.750492 0.102974 -0.0226893 0.69115 0.860447"/>
   </keyframe>
 </mujoco>
