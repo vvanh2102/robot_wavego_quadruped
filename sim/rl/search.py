@@ -2,7 +2,8 @@
 
 python3 search.py        # writes runs/motions.npz
 
-Each kind of fall is searched on its own (left and right side need their own motion). A motion is PHASES
+Each kind of fall is searched on its own, but left and right may take over each other's motion, mirrored:
+one side alone can get stuck. A motion is PHASES
 servo targets, played after WAIT steps of the stand command, exactly as core.Supervisor does on the robot.
 Every round draws new falls and ROBOTS new robots (see vary); a motion is scored by its mean over them.
 The motion that is kept, and the success that is reported, come from falls and robots the search has NOT seen.
@@ -18,6 +19,8 @@ import env as E
 from common import DT, KINDS, RL
 
 CASES = ["belly", "left", "right", "back"]
+OTHER = [0, 2, 1, 3]                             # the case on the other side
+MIRROR = [*range(6, 12), *range(6)]              # swaps the left and the right legs in an action
 POP, ROBOTS, WAIT, HOLD, PHASES, PLEN, ITERS, ELITE, EVAL = 160, 16, 25, 75, 6, 25, 45, 20, 256
 
 
@@ -97,17 +100,20 @@ def main():
     for it in range(ITERS):
         cand = (mean[:, None] + std[:, None] * torch.randn(C, POP, PHASES, 12, device=E.dev)).clamp(-1, 1)
         cand[:, 0] = mean
+        cand[:, 1] = mean[OTHER][..., MIRROR]
         ok, score = play(cand, seen)
         top = score.topk(ELITE, 1).indices
         elite = cand[torch.arange(C, device=E.dev)[:, None], top]
-        mean, std = elite.mean(1), elite.std(1) + 0.08
+        take = (score[:, 1] > score.gather(1, top).mean(1))[:, None, None]      # the mirrored motion beats the average elite
+        mean = torch.where(take, cand[:, 1], elite.mean(1))
+        std = torch.where(take, std[OTHER][..., MIRROR], elite.std(1) + 0.08)
         if it % 3 == 2 or it == 0:
             print(f"iter {it + 1:2d}/{ITERS} ({(time.time() - t0) / 60:.0f} min)  success of the best {ELITE}: " + " | ".join(
                 f"{c} {100 * float(ok[n, top[n]].mean()):3.0f}%" for n, c in enumerate(CASES)), flush=True)
             save(mean)
 
     unseen = E.make_falls(EVAL, seed=1234)
-    final = torch.cat((mean[:, None], elite[:, :ELITE - 1]), 1)
+    final = torch.cat((mean[:, None], mean[OTHER][..., MIRROR][:, None], elite[:, :ELITE - 2]), 1)
     _, score = play(final, unseen)
     best = final[torch.arange(C, device=E.dev), score.argmax(1)]
     save(best)
